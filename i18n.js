@@ -84,7 +84,7 @@ export const translations = {
     locHotlineTitle: "Hotline và Zalo",
     locHotlineNote: "Sẵn sàng giải đáp thắc mắc và tư vấn thể trạng từ 9:00 đến 20:00 mỗi&nbsp;ngày.",
     locHoursTitle: "Khung Giờ Đón Khách",
-    locHoursDetail: "Thứ Hai đến Thứ Sáu: 09:00 - 20:00<br>Thứ Bảy và Chủ Nhật: 10:00 - 19:00",
+    locHoursDetail: "Thứ Hai đến Thứ Sáu: 09:00 - 20:00<br>Thứ Bảy và Chủ Nhật: 09:00 - 19:00",
     locHoursNote: "Lượt nhận khách cuối cùng trong ngày lúc 18:30 cho ngày thường và 17:30 cho ngày cuối&nbsp;tuần.",
     locMapBtn: "Mở Trên Bản Đồ Chỉ Đường",
 
@@ -249,7 +249,7 @@ export const translations = {
     locHotlineTitle: "Hotline &amp; Zalo",
     locHotlineNote: "Available for questions and body consultations from 9:00 to 20:00&nbsp;daily.",
     locHoursTitle: "Opening Hours",
-    locHoursDetail: "Monday to Friday: 09:00 - 20:00<br>Saturday &amp; Sunday: 10:00 - 19:00",
+    locHoursDetail: "Monday to Friday: 09:00 - 20:00<br>Saturday &amp; Sunday: 09:00 - 19:00",
     locHoursNote: "Last appointment starts at 18:30 on weekdays and 17:30 on&nbsp;weekends.",
     locMapBtn: "Open in Google Maps",
 

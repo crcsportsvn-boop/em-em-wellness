@@ -2226,17 +2226,24 @@ a {
 }
 
 .gallery-slide {
-  flex: 0 0 calc(33.333% - 0.67rem);
+  flex: 0 0 auto;
+  height: 440px;
   scroll-snap-align: start;
-  border-radius: 16px;
+  border-radius: 0;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  background: #e9dfd1;
-  box-shadow: 0 6px 20px rgba(60, 40, 24, 0.08);
+  background: transparent;
+  box-shadow: none;
+}
+
+.gallery-slide--landscape {
+  padding: 6px;
+  background: #fffcf7;
+  border: 1px solid rgba(110, 77, 54, 0.22);
+  box-shadow: 0 4px 16px rgba(60, 40, 24, 0.08);
 }
 
 .gallery-img {
-  width: 100%;
+  width: auto;
   height: 100%;
   object-fit: cover;
   display: block;
@@ -2370,7 +2377,8 @@ a {
   }
 
   .gallery-slide {
-    flex: 0 0 82%;
+    flex: 0 0 auto;
+    height: 340px;
   }
 
   .gallery-prev {

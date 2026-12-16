@@ -143,6 +143,25 @@ async function initSpaceGallery() {
     )
     .join('');
 
+  track.querySelectorAll('.gallery-img').forEach((img) => {
+    const markOrientation = () => {
+      const slide = img.closest('.gallery-slide');
+      if (!slide || !img.naturalWidth || !img.naturalHeight) return;
+      if (img.naturalWidth > img.naturalHeight) {
+        slide.classList.add('gallery-slide--landscape');
+        slide.classList.remove('gallery-slide--portrait');
+      } else {
+        slide.classList.add('gallery-slide--portrait');
+        slide.classList.remove('gallery-slide--landscape');
+      }
+    };
+    if (img.complete) {
+      markOrientation();
+    } else {
+      img.addEventListener('load', markOrientation, { once: true });
+    }
+  });
+
   const getStep = () => {
     const firstSlide = track.querySelector('.gallery-slide');
     return firstSlide ? firstSlide.offsetWidth + 16 : 320;
@@ -611,13 +630,20 @@ async function loadSlotsForDate(dateISO) {
   if (noticeEl) noticeEl.style.display = 'none';
 
   let availability = null;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2500);
   try {
-    const res = await fetch(`/api/slots?date=${encodeURIComponent(dateISO)}`);
-    if (res.ok) {
+    const res = await fetch(`/api/slots?date=${encodeURIComponent(dateISO)}`, {
+      signal: controller.signal
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
       availability = await res.json();
     }
   } catch {
     // Fallback to local engine
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (!availability || !availability.morning || !availability.afternoon) {
@@ -782,10 +808,14 @@ async function submitBookingToBackend() {
   }
   if (submitErr) submitErr.style.display = 'none';
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
   try {
     const res = await fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         date: bookingState.selectedDateISO,
         timeSlot: bookingState.selectedSlot,
@@ -828,6 +858,7 @@ async function submitBookingToBackend() {
     // Allow graceful completion in static preview / offline environments
     return true;
   } finally {
+    clearTimeout(timeoutId);
     bookingState.isSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
