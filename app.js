@@ -566,7 +566,8 @@ function openBookingWindow(serviceName, duration, serviceKey) {
 
   generateDateList();
 
-  if (serviceKey || serviceName) {
+  const hasPreselectedService = Boolean(serviceKey || serviceName);
+  if (hasPreselectedService) {
     document.querySelectorAll('#bookingWindowModal .service-radio-card').forEach((card) => {
       const cardKey = card.getAttribute('data-service-key');
       const cardTitle = card.querySelector('.service-radio-name')?.innerText || '';
@@ -594,7 +595,7 @@ function openBookingWindow(serviceName, duration, serviceKey) {
   const submitErr = document.getElementById('bookingSubmitError');
   if (submitErr) submitErr.style.display = 'none';
 
-  goToStep(1);
+  goToStep(hasPreselectedService ? 2 : 1);
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
 }
@@ -707,7 +708,24 @@ async function loadSlotsForDate(dateISO) {
     const totalSlots = morningSlots.length + afternoonSlots.length;
 
     const isEn = getCurrentLang() === 'en';
-    const checkinPrompt = isEn ? 'Check-in time' : 'Giờ check-in';
+    const checkinPrompt = isEn ? 'Check-in (24h)' : 'Giờ check-in (24h)';
+
+    const buildTimeOptions = (minMins, maxMins) => {
+      const opts = [];
+      for (let m = minMins; m <= maxMins; m += 15) {
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        const val = `${hh}:${mm}`;
+        opts.push(`<option value="${val}">${val}</option>`);
+      }
+      if (opts.length === 0) {
+        const hh = String(Math.floor(minMins / 60)).padStart(2, '0');
+        const mm = String(minMins % 60).padStart(2, '0');
+        const val = `${hh}:${mm}`;
+        opts.push(`<option value="${val}">${val}</option>`);
+      }
+      return opts.join('');
+    };
 
     const renderGroup = (label, slots) => {
       if (slots.length === 0) {
@@ -733,13 +751,10 @@ async function loadSlotsForDate(dateISO) {
                    data-max-minutes="${s.maxMinutes}">
                 <button type="button" class="slot-btn">${s.label}</button>
                 <div class="slot-checkin-wrap">
-                  <label class="slot-checkin-label">${checkinPrompt} (${s.minTime} – ${s.maxTime})</label>
-                  <input type="time"
-                         class="slot-checkin-input"
-                         min="${s.minTime}"
-                         max="${s.maxTime}"
-                         value="${s.minTime}"
-                         step="300" />
+                  <label class="slot-checkin-label">${checkinPrompt}: ${s.minTime} – ${s.maxTime}</label>
+                  <select class="slot-checkin-input" aria-label="${checkinPrompt}">
+                    ${buildTimeOptions(s.minMinutes, s.maxMinutes)}
+                  </select>
                 </div>
               </div>`
               )
@@ -755,7 +770,7 @@ async function loadSlotsForDate(dateISO) {
 
     container.querySelectorAll('.slot-card').forEach((card) => {
       const btn = card.querySelector('.slot-btn');
-      const input = card.querySelector('.slot-checkin-input');
+      const select = card.querySelector('.slot-checkin-input');
       const minTime = card.getAttribute('data-min-time') || '';
       const maxTime = card.getAttribute('data-max-time') || '';
       const minMinutes = Number(card.getAttribute('data-min-minutes'));
@@ -765,23 +780,22 @@ async function loadSlotsForDate(dateISO) {
         container.querySelectorAll('.slot-card').forEach((c) => c.classList.remove('selected'));
         card.classList.add('selected');
         bookingState.selectedSlotRange = { minTime, maxTime, minMinutes, maxMinutes };
-        bookingState.selectedSlot = (input && input.value) || minTime;
-        if (input) {
-          setTimeout(() => input.focus(), 20);
-        }
+        bookingState.selectedSlot = (select && select.value) || minTime;
       };
 
       if (btn) btn.addEventListener('click', activateCard);
-      if (input) {
-        input.addEventListener('input', () => {
-          if (card.classList.contains('selected')) {
-            bookingState.selectedSlot = input.value;
+      card.addEventListener('click', (e) => {
+        if (e.target === select || e.target.closest('.slot-checkin-wrap')) return;
+        activateCard();
+      });
+      if (select) {
+        select.addEventListener('click', (e) => e.stopPropagation());
+        select.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+        select.addEventListener('change', () => {
+          if (!card.classList.contains('selected')) {
+            activateCard();
           }
-        });
-        input.addEventListener('change', () => {
-          if (card.classList.contains('selected')) {
-            bookingState.selectedSlot = input.value;
-          }
+          bookingState.selectedSlot = select.value;
         });
       }
     });
