@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { validateSlotSelection } from '../lib/booking-slots.js';
 import { applySecurityHeaders, checkRateLimit, parseSheetNumber, validateBookingPayload } from './_lib/security.js';
-import { appendRow, isSheetsConfigured, readRange } from './_lib/sheets-client.js';
+import { appendRow, createCalendarEvent, isCalendarConfigured, isSheetsConfigured, readRange } from './_lib/sheets-client.js';
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res);
@@ -109,6 +109,33 @@ export default async function handler(req, res) {
       ]);
     }
 
+    let calendarSynced = false;
+    let calendarError = null;
+    if (isCalendarConfigured()) {
+      try {
+        await createCalendarEvent({
+          summary: `[êm êm] ${service} - ${customerName}`,
+          description: [
+            `Mã đặt chỗ: ${bookingId}`,
+            `Khách hàng: ${customerName}`,
+            `Số điện thoại: ${customerPhone}`,
+            `Dịch vụ: ${service} (${duration || 'Chưa rõ'})`,
+            `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ`,
+            note ? `Ghi chú: ${note}` : null,
+          ]
+            .filter(Boolean)
+            .join('\n'),
+          date,
+          startMinutes: slotCheck.slot.startMinutes,
+          endMinutes: slotCheck.slot.endMinutes,
+        });
+        calendarSynced = true;
+      } catch (calErr) {
+        calendarError = calErr?.message || 'Calendar sync failed';
+        console.error('[POST /api/bookings] Calendar sync error:', calErr);
+      }
+    }
+
     return res.status(201).json({
       success: true,
       bookingId,
@@ -120,6 +147,8 @@ export default async function handler(req, res) {
       discountPct,
       finalPrice,
       persisted: isSheetsConfigured(),
+      calendarSynced,
+      ...(calendarError ? { calendarError } : {}),
     });
   } catch (err) {
     console.error('[POST /api/bookings] Error:', err);

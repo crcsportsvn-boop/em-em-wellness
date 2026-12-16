@@ -11,9 +11,36 @@ import crypto from 'node:crypto';
 const DEFAULT_SHEET_ID = '1mDYbY3Hycci2YFlhWNFJDqYaGQbyt3WVBKJhGIWvqS0';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SHEETS_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
+const CALENDAR_BASE = 'https://www.googleapis.com/calendar/v3/calendars';
+const GOOGLE_SCOPES =
+  'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/calendar.events';
 
 let cachedToken = null;
 let cachedTokenExp = 0;
+
+function getServiceAccountCredentials() {
+  const rawJson = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (parsed?.client_email && parsed?.private_key) {
+        return {
+          email: parsed.client_email,
+          privateKey: String(parsed.private_key).replace(/\\n/g, '\n'),
+        };
+      }
+    } catch {
+      // Fallback to individual env vars below
+    }
+  }
+
+  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const privateKey = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  if (email && privateKey) {
+    return { email, privateKey };
+  }
+  return null;
+}
 
 function base64UrlEncode(input) {
   return Buffer.from(input)
@@ -24,7 +51,11 @@ function base64UrlEncode(input) {
 }
 
 export function isSheetsConfigured() {
-  return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY);
+  return Boolean(getServiceAccountCredentials());
+}
+
+export function isCalendarConfigured() {
+  return Boolean(getServiceAccountCredentials() && process.env.GOOGLE_CALENDAR_ID);
 }
 
 export function getSheetId() {
@@ -37,14 +68,17 @@ async function getAccessToken() {
     return cachedToken;
   }
 
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const rawKey = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  const creds = getServiceAccountCredentials();
+  if (!creds) {
+    throw new Error('Google Service Account credentials are not configured');
+  }
+  const { email, privateKey: rawKey } = creds;
 
   const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claim = base64UrlEncode(
     JSON.stringify({
       iss: email,
-      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      scope: GOOGLE_SCOPES,
       aud: TOKEN_URL,
       exp: now + 3600,
       iat: now,
@@ -110,6 +144,44 @@ export async function appendRow(range, rowValues) {
   });
   if (!res.ok) {
     throw new Error(`Sheets appendRow failed (${res.status}): ${await res.text()}`);
+  }
+  return res.json();
+}
+
+function formatTimeIsoOffset(date, totalMinutes) {
+  const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+  const mm = String(totalMinutes % 60).padStart(2, '0');
+  return `${date}T${hh}:${mm}:00+07:00`;
+}
+
+export async function createCalendarEvent({ summary, description, date, startMinutes, endMinutes }) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId) return null;
+
+  const token = await getAccessToken();
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      summary,
+      description,
+      start: {
+        dateTime: formatTimeIsoOffset(date, startMinutes),
+        timeZone: 'Asia/Ho_Chi_Minh',
+      },
+      end: {
+        dateTime: formatTimeIsoOffset(date, endMinutes),
+        timeZone: 'Asia/Ho_Chi_Minh',
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Calendar createEvent failed (${res.status}): ${await res.text()}`);
   }
   return res.json();
 }
