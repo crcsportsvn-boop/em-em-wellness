@@ -168,9 +168,17 @@ async function initSpaceGallery() {
   };
 
   let isPaused = false;
+  let isAutoScrolling = false;
   let autoTimer = null;
+  let autoScrollReleaseTimer = null;
 
   const scrollNext = () => {
+    isAutoScrolling = true;
+    clearTimeout(autoScrollReleaseTimer);
+    autoScrollReleaseTimer = setTimeout(() => {
+      isAutoScrolling = false;
+    }, 700);
+
     const maxScroll = track.scrollWidth - track.clientWidth;
     if (track.scrollLeft >= maxScroll - 8) {
       track.scrollTo({ left: 0, behavior: 'smooth' });
@@ -179,29 +187,59 @@ async function initSpaceGallery() {
     }
   };
 
+  const resetAutoTimer = () => {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(() => {
+      if (!isPaused && !document.hidden) {
+        scrollNext();
+      }
+    }, 4500);
+  };
+
   const scrollPrev = () => {
     if (track.scrollLeft <= 8) {
       track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
     } else {
       track.scrollBy({ left: -getStep(), behavior: 'smooth' });
     }
+    resetAutoTimer();
   };
 
-  if (nextBtn) nextBtn.addEventListener('click', scrollNext);
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      scrollNext();
+      resetAutoTimer();
+    });
+  }
   if (prevBtn) prevBtn.addEventListener('click', scrollPrev);
 
   track.addEventListener('mouseenter', () => { isPaused = true; });
-  track.addEventListener('mouseleave', () => { isPaused = false; });
-  track.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
+  track.addEventListener('mouseleave', () => {
+    isPaused = false;
+    resetAutoTimer();
+  });
+  track.addEventListener('pointerdown', () => {
+    isPaused = true;
+    resetAutoTimer();
+  }, { passive: true });
+  track.addEventListener('touchstart', () => {
+    isPaused = true;
+    resetAutoTimer();
+  }, { passive: true });
   track.addEventListener('touchend', () => {
+    resetAutoTimer();
     setTimeout(() => { isPaused = false; }, 3500);
   }, { passive: true });
-
-  autoTimer = setInterval(() => {
-    if (!isPaused && !document.hidden) {
-      scrollNext();
+  track.addEventListener('wheel', () => {
+    resetAutoTimer();
+  }, { passive: true });
+  track.addEventListener('scroll', () => {
+    if (!isAutoScrolling) {
+      resetAutoTimer();
     }
-  }, 3800);
+  }, { passive: true });
+
+  resetAutoTimer();
 
   window.addEventListener('beforeunload', () => clearInterval(autoTimer));
 }

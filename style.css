@@ -2251,7 +2251,9 @@ a {
 
 /* Space Gallery Slider (Slide 7) */
 .gallery-section {
-  background: var(--color-bg-alt, #f7f2ea);
+  background: #EDE3D4;
+  border-top: 1px solid rgba(110, 77, 54, 0.12);
+  border-bottom: 1px solid rgba(110, 77, 54, 0.12);
 }
 
 .gallery-slider-wrap {
