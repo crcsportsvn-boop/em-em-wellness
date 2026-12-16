@@ -1,361 +1,337 @@
 /**
- * ÊM ÊM WELLNESS - BILINGUAL INTERNATIONALIZATION (i18n)
+ * êm êm - BILINGUAL INTERNATIONALIZATION (i18n)
  * Languages: Vietnamese (vi) & English (en)
- * Preserves brand name "êm êm" untranslated across all pages.
+ * Preserves lowercase brand name "êm êm" across all views.
  */
 
 export const translations = {
   vi: {
     // Meta & Document
-    docTitle: "êm êm - Xoa Dịu Những Cơn Đau | Massage & Trị Liệu Chuyên Sâu",
+    docTitle: "êm êm - Riêng Tư Trọn Vẹn, Xua Tan Mệt Mỏi | Massage & Bấm Huyệt Bình Thạnh",
     brandHomeTitle: "Về trang chủ êm êm",
-    bookNowBtn: "Đặt Chỗ Ngay",
+    bookNowBtn: "ĐẶT LỊCH HẸN",
 
-    // Hero
-    heroSlogan: "XOA DỊU NHỮNG CƠN&nbsp;ĐAU",
-    heroDesc: "Chào mừng bạn đến với góc nhỏ êm êm. Nơi thực hiện xoa bóp trị liệu với kỹ thuật viên được đào tạo chuyên môn chính quy, mang lại sự nâng niu và giải tỏa triệt để những cơn đau mỏi trên cơ thể&nbsp;bạn.",
-    bookSessionBtn: "Đặt Chỗ Trải Nghiệm",
-    exploreTherapiesBtn: "Khám Phá Dịch Vụ",
+    // Hero (Slide 1)
+    heroSlogan: "RIÊNG TƯ TRỌN VẸN – XUA TAN MỆT&nbsp;MỎI",
+    heroDesc: "Chào bạn, êm êm là một góc massage nhỏ nằm trong con hẻm yên tĩnh ở Bình Thạnh. Mỗi khung giờ, mình chỉ đón duy nhất một vị khách — không tiếng ồn, không vội vã, chỉ có sự tập trung trọn vẹn để xua tan uể oải và xoa dịu những cơn đau mỏi trên cơ thể&nbsp;bạn.",
+    bookSessionBtn: "ĐẶT LỊCH HẸN",
+    exploreTherapiesBtn: "CÁC DỊCH VỤ",
 
-    // Philosophy
-    philTagline: "Triết Lý Trị Liệu Tại Êm Êm",
-    philHeading: "Cá nhân hóa từng thao tác theo từng thể&nbsp;trạng",
-    philDesc1: "Tại êm êm, chúng tôi nâng niu từng trải nghiệm và sự phục hồi của bạn sau mỗi lần trị liệu. Với kỹ thuật viên được đào tạo chính quy, chúng tôi tự hào mang đến liệu pháp trị liệu được cá nhân hoá cho từng thể trạng riêng&nbsp;biệt.",
+    // Philosophy (Slide 2)
+    philHeading: "Lực ấn chuẩn xác, đúng ngay nơi bạn&nbsp;cần...",
+    philDesc1: "Dù bạn đang đối mặt với căng thẳng, uể oải, căng cứng cơ kéo dài, đau mỏi cổ vai gáy, đau lưng hay cần phục hồi sau những buổi tập luyện cường độ cao, êm êm sẽ điều chỉnh lực tay và nhịp độ phù hợp với tình trạng cơ thể của&nbsp;bạn.",
     philQuote: "\"Chúng tôi hiểu rõ những cơn đau cũng như cách xoa tan&nbsp;chúng.\"",
     philQuoteAuthor: "êm êm",
-    philDesc2: "Không dùng những động tác xoa bóp hời hợt, liệu trình của chúng tôi tác động vào các dải cơ sâu, giải phóng các điểm co thắt cơ và phục hồi dòng lưu thông khí huyết tự&nbsp;nhiên.",
-    philFloatTitle: "Kỹ thuật viên được đào tạo chuẩn y&nbsp;khoa",
-    philFloatSub: "Chứng chỉ được cấp bởi trung tâm đào tạo theo nhu cầu xã hội của Đại Học Y Dược TP.&nbsp;HCM",
+    philDesc2: "Không dùng những động tác xoa bóp hời hợt, các buổi massage tại êm êm tác động sâu vào từng dải cơ, giải tỏa các điểm căng cứng và giúp cơ thể thư thái, nhẹ nhõm trở&nbsp;lại.",
+    philFloatTitle: "Nhân viên được đào tạo bài&nbsp;bản",
+    philFloatSub: "Chứng chỉ đào tạo do Trung Tâm Đào Tạo Nguồn Nhân Lực Y Tế - Đại Học Y Dược TP.&nbsp;HCM cấp",
 
-    // Services
-    servicesTagline: "Danh Mục Trị Liệu",
-    servicesHeading: "Gói Trị Liệu Chuyên&nbsp;Sâu",
-    servicesSubtitle: "Mỗi liệu pháp được nghiên cứu tỉ mỉ dựa trên giải phẫu cơ thể, tập trung xua tan các cơn đau nhức cơ bắp kinh niên và phục hồi năng lượng&nbsp;sống.",
-    
-    // Service 1: Upper Body
-    serviceUpperTitle: "Trị Liệu Thân&nbsp;Trên",
-    serviceUpperDuration: "Thời lượng 60 phút",
-    serviceUpperDesc: "Tập trung giải tỏa toàn diện vùng đầu, cổ, vai, gáy, hai cánh tay và lưng trên. Đánh tan cảm giác đau nhức do ngồi làm việc máy tính nhiều và căng thẳng kéo&nbsp;dài.",
-    serviceUpperHl1: "Nhóm cơ tác động: Cơ thang, cơ trám, cơ gối đầu, cơ ức đòn&nbsp;chũm",
-    serviceUpperHl2: "Giải phóng chèn ép rễ thần kinh cổ, xua tan đau&nbsp;đầu",
-    
-    // Service 2: Lower Body
-    serviceLowerTitle: "Trị Liệu Thân&nbsp;Dưới",
-    serviceLowerDuration: "Thời lượng 60 phút",
-    serviceLowerDesc: "Tập trung giải phóng vùng thắt lưng, hông và cơ mông. Hỗ trợ giảm đau dây thần kinh tọa, tê mỏi chân và giải tỏa sự co cứng của các đốt sống thắt&nbsp;lưng.",
-    serviceLowerHl1: "Nhóm cơ tác động: Cơ vuông thắt lưng, cơ hình lê, cơ dựng&nbsp;sống",
-    serviceLowerHl2: "Cân bằng khung chậu, giúp bước đi linh hoạt và nhẹ&nbsp;nhõm",
-    
-    // Service 3: Full Body
-    serviceFullTitle: "Trị Liệu Toàn&nbsp;Thân",
-    serviceFullDuration: "Thời lượng 90 phút",
-    serviceFullDesc: "Liệu trình chuyên sâu tái sinh toàn bộ hệ cơ từ đỉnh đầu đến các đầu ngón chân. Giúp cơ thể đi vào trạng thái thư thái sâu, kích hoạt khả năng tự hồi&nbsp;phục.",
-    serviceFullHl1: "Bao phủ toàn diện chuỗi cơ thân trên, thân dưới và&nbsp;chân",
-    serviceFullHl2: "Thư giãn hệ thần kinh, hỗ trợ giấc ngủ sâu tự&nbsp;nhiên",
+    // Services (Slides 3 & 4)
+    servicesHeading: "Các dịch vụ tại êm&nbsp;êm",
+    servicesSubtitle: "Tùy xem hôm nay cơ thể bạn đang lên tiếng ở đâu, mình có 4 lựa chọn gọn gàng dưới&nbsp;đây.",
+    bookServiceBtn: "Đặt lịch hẹn",
+    serviceDetailBtn: "Xem Chi Tiết",
 
-    serviceDetailBtn: "Chi Tiết Trị Liệu",
+    serviceUpperTitle: "ÊM CỔ VAI&nbsp;GÁY",
+    serviceUpperDuration: "Thời lượng: 70 phút",
+    serviceUpperDesc: "Dành cho những ngày bạn ngồi máy tính nhiều, cổ vai gáy căng cứng, nặng đầu hay khó ngủ. Mình tập trung giải tỏa toàn bộ vùng cổ, vai, gáy, lưng trên và hai cánh tay — tặng kèm massage đầu hoặc giác hơi nhiệt để bạn nhẹ hẳn&nbsp;người.",
+    serviceUpperHl1: "Chăm sóc các vùng: Cổ, vai, gáy, cánh tay &amp; lưng&nbsp;trên",
 
-    // Routine Combos
-    combosTagline: "Lộ Trình Định Kỳ",
-    combosHeading: "Gói Chăm Sóc Sức Khỏe Lâu&nbsp;Dài",
-    combosSubtitle: "Cơ bắp cần được xoa dịu đều đặn để duy trì biên độ vận động và phòng ngừa các cơn đau tái phát do tính chất công&nbsp;việc.",
-    combo1Badge: "Lộ trình toàn thân chuyên sâu",
-    combo1Title: "Gói 5 Buổi Trị Liệu Toàn&nbsp;Thân",
-    combo1Desc: "Liệu trình 90 phút dành cho người thường xuyên làm việc áp lực cao, giúp giải tỏa mệt mỏi và tái tạo năng lượng mỗi&nbsp;tuần.",
-    combo1Btn: "Đặt Gói 5 Buổi",
-    combo2Badge: "Lộ trình thân trên hoặc thân dưới",
-    combo2Title: "Gói 10 Buổi Trị Liệu Chuyên&nbsp;Sâu",
-    combo2Desc: "Áp dụng linh hoạt cho gói 60 phút thân trên hoặc thân dưới theo tình trạng thể trạng từng ngày. Có thể chia sẻ cùng người thân trong gia&nbsp;đình.",
-    combo2Btn: "Đặt Gói 10 Buổi",
+    serviceLowerTitle: "ÊM LƯNG VÀ&nbsp;CHÂN",
+    serviceLowerDuration: "Thời lượng: 70 phút",
+    serviceLowerDesc: "Nếu vùng thắt lưng, hông, mông và hai chân đang căng tức vì ngồi lâu, đứng nhiều hoặc vận động mạnh, buổi chăm sóc này sẽ thả lỏng từng nhóm cơ sâu, giảm cảm giác tê mỏi để bước chân về nhà nhẹ nhõm hơn — tặng kèm massage đầu hoặc giác hơi&nbsp;nhiệt.",
+    serviceLowerHl1: "Chăm sóc các vùng: Lưng dưới, vùng mông và&nbsp;chân",
 
-    // Therapist Section
-    therapistBadge: "✓ Đạt chuẩn tay nghề và chứng chỉ <span class=\"nowrap\">hành nghề chính quy</span>",
-    therapistHeading: "An tâm gửi gắm cơ thể cho người thấu hiểu giải phẫu&nbsp;học",
-    therapistDesc: "Tại êm êm, chúng tôi nói không với những thao tác và kỹ thuật chưa được chứng nhận. Kỹ thuật viên đều tốt nghiệp khóa xoa bóp trị liệu chính quy từ trung tâm đào tạo nguồn nhân lực theo nhu cầu xã hội của Đại học Y Dược TP.HCM, nắm rõ vị trí các dây thần kinh, khớp xương và nhóm&nbsp;cơ.",
-    
-    // Module 1
-    mod1Title: "ĐÀO TẠO TRỊ LIỆU CHÍNH&nbsp;QUY",
-    mod1Sub: "Thuộc đại học y dược TP.HCM",
-    mod1Desc: "Kỹ thuật viên được đào tạo bài bản từ TT Đào Tạo Nguồn Nhân Lực, nắm vững kiến thức giải phẫu cơ xương&nbsp;khớp.",
+    serviceFullTitle: "ÊM TRỌN CƠ&nbsp;THỂ",
+    serviceFullDuration: "Thời lượng: 90 phút",
+    serviceFullDesc: "Cho những hôm bạn không đau rõ một điểm nào, chỉ thấy cả người uể oải và muốn tắt bớt suy nghĩ. 90 phút massage nhịp nhàng kết hợp ấn huyệt toàn thân sẽ giúp cơ thể thật sự thả lỏng và dễ có một giấc ngủ&nbsp;sâu.",
+    serviceFullHl1: "Chăm sóc nhẹ nhàng toàn&nbsp;thân",
 
-    // Module 2
-    mod2Title: "Dầu Thảo Mộc Tự&nbsp;Nhiên",
-    mod2Sub: "Dầu dừa ép lạnh & tinh dầu an toàn",
-    mod2Desc: "Dầu xoa bóp dịu nhẹ, tạo độ trơn mượt lý tưởng khi thao tác miết cơ, an toàn tuyệt đối cho làn&nbsp;da.",
+    serviceQuickTitle: "ÊM LƯNG NHẸ&nbsp;ĐẦU",
+    serviceQuickDuration: "Thời lượng: 40 phút",
+    serviceQuickDesc: "Một khoảng nghỉ ngắn ngay trong ngày để làm ấm lưng – cổ vai gáy bằng giác hơi nhiệt và thư giãn vùng đầu, giúp máu lưu thông tốt hơn và xua tan cảm giác nặng&nbsp;trịch.",
+    serviceQuickHl1: "Giác hơi nhiệt và massage vùng đầu&nbsp;cổ",
 
-    // Module 3
-    mod3Title: "Khăn Trải dùng một&nbsp;lần",
-    mod3Sub: "Tiêu chuẩn vệ sinh nghiêm ngặt",
-    mod3Desc: "100% khăn trải và ga giường trị liệu được huỷ bỏ và thay mới sau mỗi lần trị liệu, đảm bảo vệ sinh tuyệt&nbsp;đối.",
+    // Amenities (Slide 4)
+    amenityDrinkTitle: "Thức uống chào đón",
+    amenityDrinkDesc: "Mời bạn dùng chút nước, ngồi thở một nhịp trước khi bắt đầu buổi hẹn.",
+    amenityShowerTitle: "Phòng tắm riêng sạch sẽ",
+    amenityShowerDesc: "Có sẵn phòng tắm nếu bạn muốn tắm lại cho thật thoải mái trước khi về.",
 
-    // Location Section
-    locTagline: "Vị Trí & Chỉ Đường",
-    locHeading: "Ghé Thăm Góc Nhỏ Êm&nbsp;Êm",
+    // Trust / Therapist (Slide 6)
+    therapistHeading: "Điều bạn có thể yên tâm khi ghé êm&nbsp;êm",
+    mod1Title: "RIÊNG TƯ TUYỆT&nbsp;ĐỐI",
+    mod1Sub: "Mỗi khung giờ chỉ dành cho riêng bạn",
+    mod1Desc: "Trong suốt buổi hẹn, cả căn phòng và sự tập trung của mình đều dành trọn cho riêng bạn. Bạn cứ thoải mái trò chuyện hoặc nhắm mắt im lặng suốt buổi, theo đúng nhịp mà bạn thấy dễ chịu&nbsp;nhất.",
+    mod2Title: "THAO TÁC CHUẨN&nbsp;XÁC",
+    mod2Sub: "Hoàn thành đào tạo từ tổ chức uy tín",
+    mod2Desc: "Mình được đào tạo về xoa bóp bấm huyệt của TT ĐT Nguồn Nhân Lực Y Tế thuộc ĐHYD TP. HCM, nắm rõ cấu trúc cơ – khớp và huyệt đạo để mỗi lực ấn đều vừa vặn, đúng điểm mỏi và an toàn cho cơ thể&nbsp;bạn.",
+    mod3Title: "SẠCH SẼ, DỊU&nbsp;NHẸ",
+    mod3Sub: "Dầu thiên nhiên &amp; khăn trải dùng một lần",
+    mod3Desc: "Mình dùng dầu dừa ép lạnh kết hợp tinh dầu thiên nhiên lành tính cho làn da. Toàn bộ khăn trải giường đều dùng một lần, luôn được chuẩn bị mới tinh tươm trước khi bạn&nbsp;đến.",
+
+    // Gallery (Slide 7)
+    galleryHeading: "Không gian tại êm&nbsp;êm",
+    gallerySubtitle: "Một góc nhỏ có khoảng sân thoáng đón gió, nhiều cây xanh và mùi nến thơm thoang thoảng — đủ tách biệt để bạn được thật sự nghỉ&nbsp;ngơi.",
+
+    // Location (Slide 8)
+    locTagline: "Vị Trí &amp; Chỉ Đường",
+    locHeading: "Ghé thăm góc nhỏ êm&nbsp;êm",
     locSubtitle: "Nằm trong một con hẻm yên bình tại Bình Thạnh, cách biệt khỏi khói bụi và tiếng còi xe ồn ào của phố&nbsp;thị.",
     locAddressTitle: "Địa Chỉ",
-    locAddressDetail: "366/1, Lê Quang Định, Phường 11, Quận Bình Thạnh, TP. Hồ Chí Minh",
+    locAddressDetail: "366/1, Phường Bình Lợi Trung, TP. HCM (Quận Bình Thạnh cũ)",
     locAddressNote: "Hẻm rộng, xe hơi và xe máy vào tận cửa thuận&nbsp;tiện.",
     locHotlineTitle: "Hotline và Zalo",
-    locHotlineNote: "Sẵn sàng giải đáp thắc mắc và tư vấn thể trạng từ 10:00 đến 20:00 mỗi&nbsp;ngày.",
+    locHotlineNote: "Sẵn sàng giải đáp thắc mắc và tư vấn thể trạng từ 9:00 đến 20:00 mỗi&nbsp;ngày.",
     locHoursTitle: "Khung Giờ Đón Khách",
-    locHoursDetail: "Thứ Hai đến Chủ Nhật: 09:00 - 20:00",
-    locHoursNote: "Lượt nhận khách cuối cùng trong ngày bắt đầu lúc&nbsp;18:30.",
+    locHoursDetail: "Thứ Hai đến Thứ Sáu: 09:00 - 20:00<br>Thứ Bảy và Chủ Nhật: 10:00 - 19:00",
+    locHoursNote: "Lượt nhận khách cuối cùng trong ngày lúc 18:30 cho ngày thường và 17:30 cho ngày cuối&nbsp;tuần.",
     locMapBtn: "Mở Trên Bản Đồ Chỉ Đường",
 
-    // Footer
-    footerDesc: "Góc xoa bóp trị liệu chuyên sâu chuẩn y khoa. Nơi cơ thể bạn được lắng nghe, nâng niu và giải tỏa triệt để những cơn đau mỏi cơ xương&nbsp;khớp.",
-    footerCopy: "© 2026 Êm Êm Wellness. Bảo lưu mọi quyền.",
+    // Footer (Slide 8)
+    footerDesc: "Góc nhỏ êm êm – không gian xoa bóp, bấm huyệt thư giãn và chăm sóc cơ thể. Nơi cơ thể bạn được lắng nghe, nâng niu và giải tỏa những cơn đau&nbsp;mỏi.",
+    footerCopy: "© 2026 êm êm. Bảo lưu mọi quyền.",
 
     // Floating Tooltips
     langBtnTitle: "Switch Language / Chuyển sang Tiếng Anh",
-    zaloBtnTitle: "Nhắn Zalo 0909245911",
-    phoneBtnTitle: "Gọi Hotline 0909245911",
+    zaloBtnTitle: "Nhắn Zalo 0906247541",
+    phoneBtnTitle: "Gọi Hotline 0906247541",
 
-    // Booking Modal Window
-    modalTitle: "Đặt Lịch Hẹn Trải Nghiệm",
-    step1Tab: "Gói Trị Liệu",
-    step2Tab: "Ngày & Giờ",
+    // Booking Modal (Slides 10, 11, 12)
+    modalTitle: "ĐẶT LỊCH HẸN",
+    step1Tab: "DỊCH VỤ",
+    step2Tab: "Ngày &amp; Giờ",
     step3Tab: "Thông Tin",
     step4Tab: "Hoàn Tất",
 
-    // Wizard Step 1
-    wStep1Title: "Bước 1: Chọn gói bạn mong muốn",
+    wStep1Title: "Chọn dịch vụ bạn mong muốn",
     wStep1Desc: "Vui lòng chọn dịch vụ phù hợp nhất với tình trạng cơ thể hiện tại của bạn.",
-    pkgUpperName: "Trị Liệu Thân Trên",
-    pkgUpperDesc: "60 phút • Đầu, cổ vai gáy, bả vai và cánh tay",
-    pkgLowerName: "Trị Liệu Thân Dưới",
-    pkgLowerDesc: "60 phút • Thắt lưng, vùng hông và cơ mông",
-    pkgFullName: "Trị Liệu Toàn Thân",
-    pkgFullDesc: "90 phút • Chăm sóc toàn diện từ đầu đến chân",
-    pkgCombo5Name: "Combo 5 Buổi Toàn Thân",
-    pkgCombo5Desc: "90 phút mỗi buổi • Liệu trình phục hồi chuyên sâu",
-    pkgCombo10Name: "Combo 10 Buổi Thân Trên hoặc Thân Dưới",
-    pkgCombo10Desc: "60 phút mỗi buổi • Thời hạn sử dụng 6 tháng",
-    nextToStep2: "Tiếp Tục: Chọn Ngày & Giờ →",
+    pkgUpperName: "ÊM CỔ VAI GÁY",
+    pkgUpperDesc: "70 phút • Cổ, vai, gáy, cánh tay &amp; lưng trên",
+    pkgLowerName: "ÊM LƯNG VÀ CHÂN",
+    pkgLowerDesc: "70 phút • Lưng dưới, vùng mông và chân",
+    pkgFullName: "ÊM TRỌN CƠ THỂ",
+    pkgFullDesc: "90 phút • Chăm sóc nhẹ nhàng toàn thân",
+    pkgQuickName: "ÊM LƯNG NHẸ ĐẦU",
+    pkgQuickDesc: "40 phút • Giác hơi nhiệt và massage vùng đầu cổ",
+    nextToStep2: "Tiếp Tục: Chọn Ngày &amp; Giờ →",
 
-    // Wizard Step 2
-    wStep2Title: "Bước 2: Chọn ngày và khung giờ bạn muốn đến",
-    wStep2Desc: "Các ca được sắp xếp giãn cách để bạn luôn có không gian nghỉ ngơi yên tĩnh nhất.",
+    wStep2Title: "Chọn ngày và khung giờ bạn muốn đến",
+    wStep2Desc: "Mỗi khung giờ chỉ đón riêng một khách để bạn có không gian nghỉ ngơi yên tĩnh nhất.",
     selectDateLabel: "Chọn ngày:",
     selectSlotLabel: "Khung giờ còn nhận khách:",
+    morningSessionLabel: "Buổi sáng",
+    afternoonSessionLabel: "Buổi chiều",
+    sessionFullBooked: "Hết lịch (Full booked)",
+    loadingSlotsText: "Đang kiểm tra lịch trống...",
     todayText: "Hôm nay",
     monthPrefix: "Tháng",
     prevBtn: "← Quay Lại",
     nextToStep3: "Tiếp Tục: Điền Thông Tin →",
 
-    // Wizard Step 3
-    wStep3Title: "Bước 3: Thông tin người nhận trị liệu",
-    wStep3Desc: "Thông tin của bạn được bảo mật và chỉ dùng để nhân viên liên hệ đón tiếp.",
-    formNameLabel: "Họ và tên của bạn *",
+    wStep3Title: "Thông tin liên hệ",
+    wStep3Desc: "Thông tin của bạn được bảo mật và chỉ dùng để êm êm liên hệ xác nhận lịch hẹn.",
+    formNameLabel: "Tên của bạn *",
     formNamePh: "Ví dụ: Minh Nguyễn",
     formPhoneLabel: "Số điện thoại *",
-    formPhonePh: "Ví dụ: 0909245911",
+    formPhonePh: "Ví dụ: 0906247541",
     formNoteLabel: "Ghi chú tình trạng cơ thể hoặc yêu cầu riêng",
     formNotePh: "Ví dụ: Mỏi nhiều ở cổ gáy bên phải, ưu tiên lực vừa phải...",
-    confirmBookingBtn: "Xác Nhận Đặt Chỗ →",
+    healthConfirmText: "Tôi xác nhận không thuộc nhóm chống chỉ định (đang mang thai, sốt, vết thương hở, chấn thương cấp tính, bệnh lý tim mạch/huyết áp nặng) và hiểu rằng dịch vụ không thay thế khám chữa bệnh y khoa.",
+    healthConfirmError: "Vui lòng xác nhận điều kiện sức khỏe trước khi đặt chỗ",
+    confirmBookingBtn: "XÁC NHẬN ĐẶT LỊCH HẸN",
+    submittingBookingBtn: "Đang gửi lịch hẹn...",
 
-    // Wizard Step 4
     successTitle: "Đặt Lịch Thành Công!",
-    successSubtitle: "cảm ơn bạn đã lựa chọn êm êm. Hẹn sớm gặp bạn",
-    bookingNoticeText: "📌 Êm êm sẽ nhắn tin xác nhận theo số điện thoại bạn cung cấp. Để đảm bảo thời lượng trị liệu và tiếp đón tốt, vui lòng đến đúng giờ và không đến sớm hơn 30 phút.",
+    successSubtitle: "Cảm ơn bạn đã lựa chọn êm êm. Hẹn sớm gặp bạn",
+    bookingNoticeText: "Mình sẽ nhắn tin xác nhận qua số điện thoại bạn vừa để lại. Vì mỗi khung giờ chỉ đón riêng một khách, bạn sắp xếp đến đúng giờ hẹn (hoặc sớm khoảng 10–15 phút để ngồi nghỉ và dùng chút nước chào đón) giúp mình nhé. Ở êm êm cũng có sẵn phòng tắm riêng nếu bạn muốn tắm lại cho dễ chịu trước khi về.",
     summaryServiceLabel: "Dịch vụ đã chọn:",
     summaryTimeLabel: "Thời gian hẹn:",
     summaryGuestLabel: "Khách hàng:",
     summaryCostLabel: "Chi phí dịch vụ:",
-    summaryPayTip: "Thanh toán trực tiếp tại quầy sau khi quý khách trải nghiệm dịch vụ.",
-    finishCloseBtn: "Hoàn Tất & Đóng",
-    zaloConsultBtn: "Nhắn Zalo Tư Vấn",
+    summaryPayTip: "Các ưu đãi (nếu có) sẽ được êm êm áp dụng trực tiếp khi bạn thanh toán.",
+    finishCloseBtn: "Hoàn Tất &amp; Đóng",
+    addToCalendarBtn: "Lưu Lịch Google",
 
-    // 3D Anatomy Modal
-    tabUpperText: "Thân Trên (60p)",
-    tabLowerText: "Thân Dưới (60p)",
-    tabFullText: "Toàn Thân (90p)",
-    anatomyTargetHeading: "Nhóm cơ trọng điểm tác động:",
-    bookThisSessionBtn: "Đặt Ngay Gói Này",
+    // Anatomy Modal (Slide 9)
+    tabUpperText: "ÊM CỔ VAI GÁY 70 PHÚT",
+    tabLowerText: "ÊM LƯNG VÀ CHÂN 70 PHÚT",
+    tabFullText: "ÊM TRỌN CƠ THỂ 90 PHÚT",
+    tabQuickText: "ÊM LƯNG NHẸ ĐẦU",
+    anatomyTargetHeading: "CÁC NHÓM CƠ TÁC ĐỘNG TRỌNG ĐIỂM",
+    bookThisSessionBtn: "ĐẶT LỊCH HẸN",
 
     // Form Alert Validation
-    alertSelectPackage: "Vui lòng chọn một gói trị liệu.",
-    alertSelectSlot: "Vui lòng chọn một khung giờ còn trống.",
-    alertEnterName: "Vui lòng nhập họ và tên của bạn.",
+    alertSelectPackage: "Vui lòng chọn một dịch vụ.",
+    alertSelectSlot: "Vui lòng chọn khung giờ bạn muốn đến.",
+    alertEnterName: "Vui lòng nhập tên của bạn.",
     alertEnterPhone: "Vui lòng nhập số điện thoại hợp lệ.",
-    noSlotsTodayNotice: "Hôm nay đã qua các khung giờ nhận khách. Quý khách vui lòng chọn các ngày tiếp theo bên trên.",
-    alertSlotPassed: "Khung giờ này đã trôi qua. Vui lòng chọn khung giờ khác."
+    noSlotsTodayNotice: "Ngày này đã hết khung giờ trống. Vui lòng chọn ngày khác bên trên.",
+    alertSlotPassed: "Khung giờ này đã qua. Vui lòng chọn khung giờ khác."
   },
 
   en: {
     // Meta & Document
-    docTitle: "êm êm - Soothing Every Ache | Medical-Grade Therapeutic Massage",
-    brandHomeTitle: "êm êm Homepage",
-    bookNowBtn: "Book Now",
+    docTitle: "êm êm - Complete Privacy, Deep Relief | Private Massage in Binh Thanh",
+    brandHomeTitle: "Back to êm êm homepage",
+    bookNowBtn: "BOOK APPOINTMENT",
 
-    // Hero
-    heroSlogan: "SOOTHING YOUR ACHES &amp;&nbsp;TENSIONS",
-    heroDesc: "Welcome to êm êm, a tranquil sanctuary dedicated to medical-grade therapeutic massage. Our formally certified therapists provide personalized care to deeply relieve bodily pain and restore your inner&nbsp;vitality.",
-    bookSessionBtn: "Book Your Session",
-    exploreTherapiesBtn: "Explore Therapies",
+    // Hero (Slide 1)
+    heroSlogan: "COMPLETE PRIVACY – RELEASE EVERY&nbsp;ACHE",
+    heroDesc: "Welcome to êm êm, a quiet little massage corner tucked inside a peaceful alley in Binh Thanh. Each time slot is reserved exclusively for one guest — no noise, no rush, just complete focus to melt away fatigue and soothe your body&nbsp;aches.",
+    bookSessionBtn: "BOOK APPOINTMENT",
+    exploreTherapiesBtn: "OUR SERVICES",
 
-    // Philosophy
-    philTagline: "Therapy Philosophy at êm êm",
-    philHeading: "Personalized Techniques for Every Unique&nbsp;Body",
-    philDesc1: "At êm êm, we cherish each touch and your progressive recovery after every session. Guided by formally certified therapists, we proudly deliver personalized therapies tailored to your body's distinct&nbsp;needs.",
-    philQuote: "\"We understand each ache deeply, and know how to gently dissolve it&nbsp;away.\"",
+    // Philosophy (Slide 2)
+    philHeading: "Precise pressure, right where you need&nbsp;it...",
+    philDesc1: "Whether you are dealing with stress, fatigue, persistent muscle tightness, neck and shoulder pain, backache, or post-workout recovery, êm êm tailors hand pressure and rhythm to match your body's exact&nbsp;condition.",
+    philQuote: "\"We understand your aches and exactly how to ease&nbsp;them.\"",
     philQuoteAuthor: "êm êm",
-    philDesc2: "Going beyond superficial strokes, our sessions target deep muscle bands, releasing myofascial trigger points and restoring healthy natural&nbsp;circulation.",
-    philFloatTitle: "Medical-Grade Certified Therapists",
-    philFloatSub: "Certified by Center for Training According to Social Needs – University of Medicine and Pharmacy,&nbsp;HCMC",
+    philDesc2: "Never superficial rubbing — every session at êm êm works deeply into targeted muscle fibers to release stubborn knots and leave your body genuinely light and&nbsp;restored.",
+    philFloatTitle: "Formally trained therapist",
+    philFloatSub: "Certified by the Center for Health Manpower Training – University of Medicine and Pharmacy at HCMC",
 
-    // Services
-    servicesTagline: "Therapy Menu",
-    servicesHeading: "Intensive Therapy&nbsp;Packages",
-    servicesSubtitle: "Each therapeutic regimen is meticulously designed around human anatomy to alleviate chronic muscular aches and revitalize your vital&nbsp;energy.",
-    
-    // Service 1: Upper Body
-    serviceUpperTitle: "Upper Body&nbsp;Therapy",
-    serviceUpperDuration: "Duration: 60 minutes",
-    serviceUpperDesc: "Comprehensive relief for the head, neck, shoulders, upper back, and arms. Effectively releases muscle tightness caused by prolonged desk work and chronic&nbsp;stress.",
-    serviceUpperHl1: "Targeted muscles: Trapezius, rhomboids, splenius capitis, sternocleidomastoid",
-    serviceUpperHl2: "Relieves cervical nerve compression and tension&nbsp;headaches",
-    
-    // Service 2: Lower Body
-    serviceLowerTitle: "Lower Body&nbsp;Therapy",
-    serviceLowerDuration: "Duration: 60 minutes",
-    serviceLowerDesc: "Focused release for the lumbar spine, hips, and gluteal muscles. Eases sciatica symptoms, leg numbness, and stiffness in the lower back&nbsp;vertebrae.",
-    serviceLowerHl1: "Targeted muscles: Quadratus lumborum, piriformis, erector&nbsp;spinae",
-    serviceLowerHl2: "Rebalances pelvic girdle for light, flexible&nbsp;mobility",
-    
-    // Service 3: Full Body
-    serviceFullTitle: "Full Body&nbsp;Therapy",
-    serviceFullDuration: "Duration: 90 minutes",
-    serviceFullDesc: "An intensive holistic regimen revitalizing your muscular system from head to toe, inducing deep somatic relaxation and empowering&nbsp;self-recovery.",
-    serviceFullHl1: "Full kinetic chain coverage across upper, lower body, and&nbsp;legs",
-    serviceFullHl2: "Soothes central nervous system for restorative, deep&nbsp;sleep",
+    // Services (Slides 3 & 4)
+    servicesHeading: "Services at êm&nbsp;êm",
+    servicesSubtitle: "Depending on where your body needs care today, we offer 4 thoughtful&nbsp;options.",
+    bookServiceBtn: "Book appointment",
+    serviceDetailBtn: "View Details",
 
-    serviceDetailBtn: "Therapy Details",
+    serviceUpperTitle: "NECK &amp; SHOULDER&nbsp;RELIEF",
+    serviceUpperDuration: "Duration: 70 mins",
+    serviceUpperDesc: "Designed for long days at a desk, stiff neck and shoulders, heavy head, or restless sleep. Focuses on neck, shoulders, upper back, and both arms — with complimentary head massage or warm&nbsp;cupping.",
+    serviceUpperHl1: "Focus areas: Neck, shoulders, upper back &amp;&nbsp;arms",
 
-    // Routine Combos
-    combosTagline: "Wellness Plans",
-    combosHeading: "Long-Term Health Care&nbsp;Packages",
-    combosSubtitle: "Muscles require consistent care to preserve full range of motion and prevent recurring pain from daily work&nbsp;habits.",
-    combo1Badge: "Intensive Full Body Routine",
-    combo1Title: "5-Session Full Body&nbsp;Package",
-    combo1Desc: "90-minute sessions crafted for high-stress professionals to release fatigue and rejuvenate energy&nbsp;weekly.",
-    combo1Btn: "Book 5-Session Package",
-    combo2Badge: "Targeted Upper or Lower Body",
-    combo2Title: "10-Session Intensive&nbsp;Package",
-    combo2Desc: "Flexible 60-minute sessions for either upper or lower body according to daily condition. Shareable with family&nbsp;members.",
-    combo2Btn: "Book 10-Session Package",
+    serviceLowerTitle: "BACK &amp; LEG&nbsp;RELIEF",
+    serviceLowerDuration: "Duration: 70 mins",
+    serviceLowerDesc: "When your lower back, hips, glutes, and legs feel tight from sitting, standing, or intense workouts, this session releases deep muscle tension so you walk home light — with complimentary head massage or warm&nbsp;cupping.",
+    serviceLowerHl1: "Focus areas: Lower back, glutes &amp;&nbsp;legs",
 
-    // Therapist Section
-    therapistBadge: "✓ Formally Certified & <span class=\"nowrap\">Medically Trained Practitioners</span>",
-    therapistHeading: "Entrust Your Body to Experts in Human&nbsp;Anatomy",
-    therapistDesc: "At êm êm, we strictly reject unverified techniques and maneuvers. Every therapist is certified in medical massage therapy by the Center for Training According to Social Needs – University of Medicine and Pharmacy, HCMC, thoroughly understanding nerves, joints, and muscular&nbsp;pathways.",
-    
-    // Module 1
-    mod1Title: "ACCREDITED THERAPY&nbsp;TRAINING",
-    mod1Sub: "University of Medicine and Pharmacy, HCMC",
-    mod1Desc: "Therapists receive rigorous training from the Human Resource Training Center, mastering musculoskeletal&nbsp;anatomy.",
+    serviceFullTitle: "FULL BODY&nbsp;EASE",
+    serviceFullDuration: "Duration: 90 mins",
+    serviceFullDesc: "For days when you don't hurt in one specific spot, just feel drained and want to quiet your mind. 90 minutes of rhythmic full-body massage and acupressure for deep relaxation and restful&nbsp;sleep.",
+    serviceFullHl1: "Gentle full-body care from head to&nbsp;toe",
 
-    // Module 2
-    mod2Title: "Natural Herbal&nbsp;Oils",
-    mod2Sub: "Cold-pressed coconut & safe essential oils",
-    mod2Desc: "Mild, soothing botanical oil providing ideal glide for deep tissue work, 100% gentle and safe on the&nbsp;skin.",
+    serviceQuickTitle: "WARM BACK &amp; LIGHT&nbsp;HEAD",
+    serviceQuickDuration: "Duration: 40 mins",
+    serviceQuickDesc: "A restorative midday pause to warm your back, neck, and shoulders with thermal cupping and relax your head — boosting circulation and lifting that heavy&nbsp;feeling.",
+    serviceQuickHl1: "Thermal cupping &amp; head-neck&nbsp;massage",
 
-    // Module 3
-    mod3Title: "Single-Use Disposable&nbsp;Linens",
-    mod3Sub: "Strict Hygiene Standards",
-    mod3Desc: "100% therapy towels and bed sheets are single-use and replaced after every guest, ensuring absolute&nbsp;hygiene.",
+    // Amenities (Slide 4)
+    amenityDrinkTitle: "Welcome drink",
+    amenityDrinkDesc: "Enjoy a cup of tea and take a calm breath before your session begins.",
+    amenityShowerTitle: "Clean private shower",
+    amenityShowerDesc: "A private shower room is available if you'd like to freshen up before heading home.",
 
-    // Location Section
-    locTagline: "Location & Directions",
-    locHeading: "Visit Our Cozy Sanctuary êm&nbsp;êm",
-    locSubtitle: "Nestled in a peaceful alley in Binh Thanh District, secluded from the city's hustle, dust, and&nbsp;traffic.",
+    // Trust / Therapist (Slide 6)
+    therapistHeading: "What you can count on at êm&nbsp;êm",
+    mod1Title: "ABSOLUTE&nbsp;PRIVACY",
+    mod1Sub: "Every time slot is yours alone",
+    mod1Desc: "Throughout your appointment, the entire room and full attention belong solely to you. Chat freely or rest in quiet silence at whatever pace feels most&nbsp;comfortable.",
+    mod2Title: "PRECISE&nbsp;TECHNIQUE",
+    mod2Sub: "Trained at a trusted medical institution",
+    mod2Desc: "Trained in massage and acupressure at the Center for Health Manpower Training (UMP HCMC), understanding muscle-joint anatomy and acupoints so every press is safe and&nbsp;accurate.",
+    mod3Title: "CLEAN &amp;&nbsp;GENTLE",
+    mod3Sub: "Natural oils &amp; single-use linens",
+    mod3Desc: "We use cold-pressed coconut oil blended with skin-safe natural essential oils. All bed linens are single-use and freshly prepared before every&nbsp;visit.",
+
+    // Gallery (Slide 7)
+    galleryHeading: "The space at êm&nbsp;êm",
+    gallerySubtitle: "A cozy corner with an airy courtyard, lush greenery, and soft scented candles — peaceful enough for genuine&nbsp;rest.",
+
+    // Location (Slide 8)
+    locTagline: "Location &amp; Directions",
+    locHeading: "Visit êm&nbsp;êm",
+    locSubtitle: "Tucked inside a peaceful alley in Binh Thanh, away from city dust and traffic&nbsp;noise.",
     locAddressTitle: "Address",
-    locAddressDetail: "366/1 Le Quang Dinh, Ward 11, Binh Thanh District, Ho Chi Minh City",
-    locAddressNote: "Spacious alley with direct car and motorbike access right to the&nbsp;doorstep.",
-    locHotlineTitle: "Hotline & Zalo",
-    locHotlineNote: "Available for inquiries and consultations from 10:00 to 20:00&nbsp;daily.",
-    locHoursTitle: "Guest Reception Hours",
-    locHoursDetail: "Monday to Sunday: 09:00 - 20:00",
-    locHoursNote: "Last session of the day commences at&nbsp;18:30.",
-    locMapBtn: "Open on Google Maps",
+    locAddressDetail: "366/1, Binh Loi Trung Ward, HCMC (formerly Binh Thanh District)",
+    locAddressNote: "Wide alley with easy car and motorbike access right to the&nbsp;door.",
+    locHotlineTitle: "Hotline &amp; Zalo",
+    locHotlineNote: "Available for questions and body consultations from 9:00 to 20:00&nbsp;daily.",
+    locHoursTitle: "Opening Hours",
+    locHoursDetail: "Monday to Friday: 09:00 - 20:00<br>Saturday &amp; Sunday: 10:00 - 19:00",
+    locHoursNote: "Last appointment starts at 18:30 on weekdays and 17:30 on&nbsp;weekends.",
+    locMapBtn: "Open in Google Maps",
 
-    // Footer
-    footerDesc: "A medical-grade therapeutic sanctuary where your body is listened to, nurtured, and completely relieved from musculoskeletal&nbsp;pain.",
-    footerCopy: "© 2026 êm êm Wellness. All rights reserved.",
+    // Footer (Slide 8)
+    footerDesc: "êm êm — a quiet space for relaxing massage, acupressure, and body care. Where your body is listened to, nurtured, and relieved of&nbsp;aches.",
+    footerCopy: "© 2026 êm êm. All rights reserved.",
 
     // Floating Tooltips
-    langBtnTitle: "Switch Language / Chuyển sang Tiếng Việt",
-    zaloBtnTitle: "Message Zalo 0909245911",
-    phoneBtnTitle: "Call Hotline 0909245911",
+    langBtnTitle: "Chuyển sang Tiếng Việt / Switch to Vietnamese",
+    zaloBtnTitle: "Message Zalo 0906247541",
+    phoneBtnTitle: "Call Hotline 0906247541",
 
-    // Booking Modal Window
-    modalTitle: "Book Your Therapy Session",
-    step1Tab: "Service",
-    step2Tab: "Date & Time",
-    step3Tab: "Your Info",
-    step4Tab: "Complete",
+    // Booking Modal (Slides 10, 11, 12)
+    modalTitle: "BOOK APPOINTMENT",
+    step1Tab: "SERVICES",
+    step2Tab: "Date &amp; Time",
+    step3Tab: "Details",
+    step4Tab: "Done",
 
-    // Wizard Step 1
-    wStep1Title: "Step 1: Choose Your Preferred Package",
-    wStep1Desc: "Please select the service that best aligns with your current physical condition.",
-    pkgUpperName: "Upper Body Therapy",
-    pkgUpperDesc: "60 mins • Head, neck, shoulders, and arms",
-    pkgLowerName: "Lower Body Therapy",
-    pkgLowerDesc: "60 mins • Lower back, hips, and glutes",
-    pkgFullName: "Full Body Therapy",
-    pkgFullDesc: "90 mins • Comprehensive head-to-toe care",
-    pkgCombo5Name: "Combo 5-Session Full Body",
-    pkgCombo5Desc: "90 mins/session • Intensive recovery regimen",
-    pkgCombo10Name: "Combo 10-Session Upper or Lower Body",
-    pkgCombo10Desc: "60 mins/session • Valid for 6 months",
-    nextToStep2: "Continue: Pick Date & Time →",
+    wStep1Title: "Choose your preferred service",
+    wStep1Desc: "Select the session that best matches how your body feels today.",
+    pkgUpperName: "NECK &amp; SHOULDER RELIEF",
+    pkgUpperDesc: "70 mins • Neck, shoulders, upper back &amp; arms",
+    pkgLowerName: "BACK &amp; LEG RELIEF",
+    pkgLowerDesc: "70 mins • Lower back, glutes &amp; legs",
+    pkgFullName: "FULL BODY EASE",
+    pkgFullDesc: "90 mins • Gentle full-body care",
+    pkgQuickName: "WARM BACK &amp; LIGHT HEAD",
+    pkgQuickDesc: "40 mins • Thermal cupping &amp; head-neck massage",
+    nextToStep2: "Next: Choose Date &amp; Time →",
 
-    // Wizard Step 2
-    wStep2Title: "Step 2: Select Date & Time Slot",
-    wStep2Desc: "Sessions are spaced apart to ensure you always enjoy the quietest relaxation.",
+    wStep2Title: "Choose your preferred date &amp; time",
+    wStep2Desc: "Each slot is reserved for one guest only for a calm, private experience.",
     selectDateLabel: "Select date:",
     selectSlotLabel: "Available time slots:",
+    morningSessionLabel: "Morning",
+    afternoonSessionLabel: "Afternoon",
+    sessionFullBooked: "Full booked",
+    loadingSlotsText: "Checking availability...",
     todayText: "Today",
     monthPrefix: "Month",
     prevBtn: "← Back",
-    nextToStep3: "Continue: Guest Details →",
+    nextToStep3: "Next: Your Details →",
 
-    // Wizard Step 3
-    wStep3Title: "Step 3: Guest Information",
-    wStep3Desc: "Your information is kept confidential and strictly used for appointment coordination.",
-    formNameLabel: "Full Name *",
-    formNamePh: "e.g. Minh Nguyen",
-    formPhoneLabel: "Phone Number *",
-    formPhonePh: "e.g. 0909 245 911",
-    formNoteLabel: "Notes on physical condition or special requests",
-    formNotePh: "e.g. Tension on right shoulder, prefer moderate pressure...",
-    confirmBookingBtn: "Confirm Booking →",
+    wStep3Title: "Contact details",
+    wStep3Desc: "Your information is kept private and used only to confirm your appointment.",
+    formNameLabel: "Your name *",
+    formNamePh: "e.g., Minh Nguyen",
+    formPhoneLabel: "Phone number *",
+    formPhonePh: "e.g., 0906247541",
+    formNoteLabel: "Body condition notes or special requests",
+    formNotePh: "e.g., Right neck stiffness, prefer medium pressure...",
+    healthConfirmText: "I confirm I do not have contraindications (pregnancy, fever, open wounds, acute injury, severe cardiovascular/blood pressure conditions) and understand this service does not replace medical care.",
+    healthConfirmError: "Please confirm the health condition statement before booking",
+    confirmBookingBtn: "CONFIRM APPOINTMENT",
+    submittingBookingBtn: "Submitting...",
 
-    // Wizard Step 4
     successTitle: "Booking Confirmed!",
-    successSubtitle: "Thank you for choosing êm êm. See you soon!",
-    bookingNoticeText: "📌 êm êm will send an SMS/Zalo confirmation to your phone number. To ensure full therapy duration and best reception, please arrive on time and no earlier than 30 minutes in advance.",
-    summaryServiceLabel: "Selected Service:",
-    summaryTimeLabel: "Appointment Time:",
+    successSubtitle: "Thank you for choosing êm êm. See you soon",
+    bookingNoticeText: "We will send a confirmation message to your phone number. Since each slot is exclusively for one guest, please arrive on time (or 10–15 minutes early to relax with a welcome drink). A private shower is also available if you'd like to freshen up before leaving.",
+    summaryServiceLabel: "Selected service:",
+    summaryTimeLabel: "Appointment time:",
     summaryGuestLabel: "Guest:",
-    summaryCostLabel: "Service Fee:",
-    summaryPayTip: "Direct payment at reception after experiencing the therapy.",
-    finishCloseBtn: "Finish & Close",
-    zaloConsultBtn: "Consult via Zalo",
+    summaryCostLabel: "Service fee:",
+    summaryPayTip: "Any applicable promotions will be applied directly upon payment.",
+    finishCloseBtn: "Done &amp; Close",
+    addToCalendarBtn: "Save to Google Calendar",
 
-    // 3D Anatomy Modal
-    tabUpperText: "Upper Body (60m)",
-    tabLowerText: "Lower Body (60m)",
-    tabFullText: "Full Body (90m)",
-    anatomyTargetHeading: "Key Targeted Muscle Groups:",
-    bookThisSessionBtn: "Book This Session",
+    // Anatomy Modal (Slide 9)
+    tabUpperText: "NECK &amp; SHOULDER 70M",
+    tabLowerText: "BACK &amp; LEG 70M",
+    tabFullText: "FULL BODY 90M",
+    tabQuickText: "WARM BACK &amp; HEAD",
+    anatomyTargetHeading: "KEY TARGETED MUSCLE GROUPS",
+    bookThisSessionBtn: "BOOK APPOINTMENT",
 
     // Form Alert Validation
-    alertSelectPackage: "Please select a therapy package.",
+    alertSelectPackage: "Please select a service.",
     alertSelectSlot: "Please choose an available time slot.",
-    alertEnterName: "Please enter your full name.",
+    alertEnterName: "Please enter your name.",
     alertEnterPhone: "Please enter a valid phone number.",
-    noSlotsTodayNotice: "All appointment slots for today have passed. Please select an upcoming date above.",
+    noSlotsTodayNotice: "No available slots remaining for this date. Please choose another date above.",
     alertSlotPassed: "This time slot has already passed. Please select another time."
   }
 };
@@ -377,10 +353,8 @@ export function setLanguage(lang) {
   localStorage.setItem('emem_lang', lang);
   document.documentElement.lang = lang;
 
-  // Cập nhật thẻ Title của trang
   document.title = t('docTitle');
 
-  // Cập nhật tất cả các phần tử có data-i18n
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     const val = t(key);
@@ -389,7 +363,6 @@ export function setLanguage(lang) {
     }
   });
 
-  // Cập nhật placeholder
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
     const val = t(key);
@@ -398,7 +371,6 @@ export function setLanguage(lang) {
     }
   });
 
-  // Cập nhật title tooltip
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
     const key = el.getAttribute('data-i18n-title');
     const val = t(key);
@@ -407,26 +379,20 @@ export function setLanguage(lang) {
     }
   });
 
-  // Cập nhật nhãn nút switch ngôn ngữ:
-  // Nếu đang ở tiếng Việt -> hiển thị "EN"
-  // Nếu đang ở tiếng Anh -> hiển thị "VIE"
   const langBtnText = document.querySelector('.lang-switch-text');
   if (langBtnText) {
     langBtnText.innerText = currentLanguage === 'vi' ? 'EN' : 'VIE';
   }
 
-  // Cập nhật title của nút switch
   const langSwitchBtn = document.getElementById('langSwitchBtn');
   if (langSwitchBtn) {
     langSwitchBtn.title = t('langBtnTitle');
   }
 
-  // Bắn custom event để các module khác (như app.js, date picker, anatomy viewer) cập nhật
   window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: currentLanguage } }));
 }
 
 export function initI18n() {
-  // Gắn sự kiện click cho nút switch ngôn ngữ nổi
   const switchBtn = document.getElementById('langSwitchBtn');
   if (switchBtn) {
     switchBtn.addEventListener('click', (e) => {
@@ -436,6 +402,5 @@ export function initI18n() {
     });
   }
 
-  // Khởi chạy ngôn ngữ đã lưu hoặc mặc định
   setLanguage(currentLanguage);
 }

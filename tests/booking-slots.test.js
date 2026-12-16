@@ -1,0 +1,123 @@
+import { describe, it, expect } from 'vitest';
+import {
+  getAvailableSlots,
+  validateSlotSelection,
+  isWeekendDate,
+  parseStartMinutes,
+} from '../lib/booking-slots.js';
+
+describe('Booking Slot Engine - Êm Êm Wellness', () => {
+  const WEEKDAY = '2026-05-06'; // Wednesday
+  const WEEKEND = '2026-05-09'; // Saturday
+
+  it('nhận diện đúng ngày thường (Weekday) và cuối tuần (Weekend)', () => {
+    expect(isWeekendDate(WEEKDAY)).toBe(false);
+    expect(isWeekendDate(WEEKEND)).toBe(true);
+    expect(isWeekendDate('2026-05-10')).toBe(true); // Sunday
+  });
+
+  it('parseStartMinutes hoạt động với cả "HH:MM" và "HH:MM - HH:MM"', () => {
+    expect(parseStartMinutes('09:00 - 10:30')).toBe(540);
+    expect(parseStartMinutes('14:30')).toBe(870);
+    expect(parseStartMinutes('invalid')).toBeNaN();
+  });
+
+  it('Buổi sáng: 1 slot duy nhất 09:00 - 10:30 khi trống, và Full booked khi có 1 khách đặt', () => {
+    const empty = getAvailableSlots({ dateStr: WEEKDAY, existingBookings: [] });
+    expect(empty.morningFull).toBe(false);
+    expect(empty.morningSlots).toHaveLength(1);
+    expect(empty.morningSlots[0].id).toBe('09:00 - 10:30');
+
+    const booked = getAvailableSlots({
+      dateStr: WEEKDAY,
+      existingBookings: [{ date: WEEKDAY, timeSlot: '09:00 - 10:30', status: 'confirmed' }],
+    });
+    expect(booked.morningFull).toBe(true);
+    expect(booked.morningSlots).toHaveLength(0);
+  });
+
+  it('Buổi sáng: đơn đã cancelled sẽ giải phóng lại slot sáng', () => {
+    const res = getAvailableSlots({
+      dateStr: WEEKDAY,
+      existingBookings: [{ date: WEEKDAY, timeSlot: '09:00 - 10:30', status: 'cancelled' }],
+    });
+    expect(res.morningFull).toBe(false);
+    expect(res.morningSlots).toHaveLength(1);
+  });
+
+  it('Buổi chiều trống: cho phép chọn tự do từ 13:00 đến 16:00', () => {
+    const res = getAvailableSlots({ dateStr: WEEKDAY, existingBookings: [] });
+    expect(res.afternoonMode).toBe('free');
+    expect(res.afternoonSlots.map((s) => s.startTime)).toEqual([
+      '13:00',
+      '13:30',
+      '14:00',
+      '14:30',
+      '15:00',
+      '15:30',
+      '16:00',
+    ]);
+  });
+
+  it('Buổi chiều: khách 1 chọn giờ lỡ cỡ (14:30 < H < 16:30) -> buổi chiều Full booked', () => {
+    for (const awkwardTime of ['15:00', '15:30', '16:00']) {
+      const res = getAvailableSlots({
+        dateStr: WEEKDAY,
+        existingBookings: [{ date: WEEKDAY, timeSlot: awkwardTime, status: 'confirmed' }],
+      });
+      expect(res.afternoonFull).toBe(true);
+      expect(res.afternoonSlots).toHaveLength(0);
+    }
+  });
+
+  it('Buổi chiều Weekday: khách 1 chọn 13:00-14:30 -> khách 2 chỉ thấy 16:30 - 18:30', () => {
+    const res = getAvailableSlots({
+      dateStr: WEEKDAY,
+      existingBookings: [{ date: WEEKDAY, timeSlot: '13:30', status: 'confirmed' }],
+    });
+    expect(res.afternoonFull).toBe(false);
+    expect(res.afternoonSlots).toHaveLength(1);
+    expect(res.afternoonSlots[0].id).toBe('16:30 - 18:30');
+  });
+
+  it('Buổi chiều Weekend: khách 1 chọn 13:00-14:30 -> khách 2 chỉ thấy 16:30 - 17:30', () => {
+    const res = getAvailableSlots({
+      dateStr: WEEKEND,
+      existingBookings: [{ date: WEEKEND, timeSlot: '14:30', status: 'confirmed' }],
+    });
+    expect(res.afternoonFull).toBe(false);
+    expect(res.afternoonSlots).toHaveLength(1);
+    expect(res.afternoonSlots[0].id).toBe('16:30 - 17:30');
+  });
+
+  it('Buổi chiều: khách 1 chọn 16:30 -> khách 2 chỉ thấy 13:00 - 14:30', () => {
+    const res = getAvailableSlots({
+      dateStr: WEEKDAY,
+      existingBookings: [{ date: WEEKDAY, timeSlot: '16:30 - 18:30', status: 'confirmed' }],
+    });
+    expect(res.afternoonSlots).toHaveLength(1);
+    expect(res.afternoonSlots[0].id).toBe('13:00 - 14:30');
+  });
+
+  it('Buổi chiều: cả 2 slot đã có khách -> Full booked', () => {
+    const res = getAvailableSlots({
+      dateStr: WEEKDAY,
+      existingBookings: [
+        { date: WEEKDAY, timeSlot: '13:00 - 14:30', status: 'confirmed' },
+        { date: WEEKDAY, timeSlot: '16:30 - 18:30', status: 'confirmed' },
+      ],
+    });
+    expect(res.afternoonFull).toBe(true);
+    expect(res.afternoonSlots).toHaveLength(0);
+  });
+
+  it('validateSlotSelection chặn đặt trùng và chấp nhận slot hợp lệ', () => {
+    const existing = [{ date: WEEKDAY, timeSlot: '09:00 - 10:30', status: 'confirmed' }];
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '09:00 - 10:30', existingBookings: existing }).valid
+    ).toBe(false);
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '15:00', existingBookings: existing }).valid
+    ).toBe(true);
+  });
+});
