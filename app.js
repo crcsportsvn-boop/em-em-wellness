@@ -797,14 +797,28 @@ async function submitBookingToBackend() {
       })
     });
 
-    if (res.status === 409 || res.status === 400 || res.status === 429) {
+    if (res.status === 409 || res.status === 400 || res.status === 429 || res.status >= 500) {
       const errData = await res.json().catch(() => ({}));
       if (submitErr) {
-        submitErr.textContent = errData.error || 'Khung giờ không còn khả dụng. Vui lòng chọn khung giờ khác.';
+        submitErr.textContent =
+          errData.error ||
+          (res.status >= 500
+            ? 'Lỗi hệ thống khi ghi nhận lịch hẹn. Vui lòng liên hệ Hotline/Zalo 0906 247 541.'
+            : 'Khung giờ không còn khả dụng. Vui lòng chọn khung giờ khác.');
         submitErr.style.display = 'block';
       }
       if (res.status === 409 && bookingState.selectedDateISO) {
         loadSlotsForDate(bookingState.selectedDateISO);
+      }
+      return false;
+    }
+
+    if (!res.ok && res.status !== 404) {
+      const errData = await res.json().catch(() => ({}));
+      if (submitErr) {
+        submitErr.textContent =
+          errData.error || 'Không thể ghi nhận lịch hẹn. Vui lòng thử lại hoặc liên hệ 0906 247 541.';
+        submitErr.style.display = 'block';
       }
       return false;
     }

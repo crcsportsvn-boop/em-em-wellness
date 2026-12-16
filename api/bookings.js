@@ -123,6 +123,6 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error('[POST /api/bookings] Error:', err);
-    return res.status(500).json({ error: 'Lỗi hệ thống khi ghi nhận lịch hẹn. Vui lòng liên hệ Hotline 0909 245 911.' });
+    return res.status(500).json({ error: 'Lỗi hệ thống khi ghi nhận lịch hẹn. Vui lòng liên hệ Hotline 0906 247 541.' });
   }
 }
