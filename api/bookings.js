@@ -114,13 +114,14 @@ export default async function handler(req, res) {
     if (isCalendarConfigured()) {
       try {
         await createCalendarEvent({
-          summary: `[êm êm] ${service} - ${customerName}`,
+          summary: `${service} - ${customerName}`,
           description: [
             `Mã đặt chỗ: ${bookingId}`,
             `Khách hàng: ${customerName}`,
             `Số điện thoại: ${customerPhone}`,
             `Dịch vụ: ${service} (${duration || 'Chưa rõ'})`,
             `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ`,
+            `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}`,
             note ? `Ghi chú: ${note}` : null,
           ]
             .filter(Boolean)
