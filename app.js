@@ -708,13 +708,20 @@ async function loadSlotsForDate(dateISO) {
     const totalSlots = morningSlots.length + afternoonSlots.length;
 
     const isEn = getCurrentLang() === 'en';
-    const checkinPrompt = isEn ? 'Check-in (24h)' : 'Giờ check-in (24h)';
+    const checkinPrompt = isEn ? 'Check-in' : 'Giờ check-in';
 
     const buildTimeOptions = (minMins, maxMins) => {
       const opts = [];
-      for (let m = minMins; m <= maxMins; m += 15) {
+      const start = Math.ceil(minMins / 15) * 15;
+      for (let m = start; m <= maxMins; m += 15) {
         const hh = String(Math.floor(m / 60)).padStart(2, '0');
         const mm = String(m % 60).padStart(2, '0');
+        const val = `${hh}:${mm}`;
+        opts.push(`<option value="${val}">${val}</option>`);
+      }
+      if (maxMins > start && (maxMins - start) % 15 !== 0) {
+        const hh = String(Math.floor(maxMins / 60)).padStart(2, '0');
+        const mm = String(maxMins % 60).padStart(2, '0');
         const val = `${hh}:${mm}`;
         opts.push(`<option value="${val}">${val}</option>`);
       }
