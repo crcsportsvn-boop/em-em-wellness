@@ -2235,13 +2235,6 @@ a {
   box-shadow: none;
 }
 
-.gallery-slide--landscape {
-  padding: 6px;
-  background: #fffcf7;
-  border: 1px solid rgba(110, 77, 54, 0.22);
-  box-shadow: 0 4px 16px rgba(60, 40, 24, 0.08);
-}
-
 .gallery-img {
   width: auto;
   height: 100%;
