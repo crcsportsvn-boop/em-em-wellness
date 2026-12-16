@@ -646,59 +646,68 @@ async function loadSlotsForDate(dateISO) {
     clearTimeout(timeoutId);
   }
 
-  if (!availability || !availability.morning || !availability.afternoon) {
-    availability = getAvailableSlots({
-      dateStr: dateISO,
-      existingBookings: [],
-      nowDate: new Date()
-    });
-  }
+  try {
+    if (
+      !availability ||
+      !Array.isArray(availability.morningSlots) ||
+      !Array.isArray(availability.afternoonSlots)
+    ) {
+      availability = getAvailableSlots({
+        dateStr: dateISO,
+        existingBookings: [],
+        nowDate: new Date()
+      });
+    }
 
-  // Guard against stale async responses if user clicked another date
-  if (bookingState.selectedDateISO !== dateISO) return;
+    // Guard against stale async responses if user clicked another date
+    if (bookingState.selectedDateISO !== dateISO) return;
 
-  const morningSlots = availability.morning.slots || [];
-  const afternoonSlots = availability.afternoon.slots || [];
-  const totalSlots = morningSlots.length + afternoonSlots.length;
+    const morningSlots = availability.morningSlots || [];
+    const afternoonSlots = availability.afternoonSlots || [];
+    const totalSlots = morningSlots.length + afternoonSlots.length;
 
-  const renderGroup = (label, slots) => {
-    if (slots.length === 0) {
+    const renderGroup = (label, slots) => {
+      if (slots.length === 0) {
+        return `
+          <div class="slot-session-group">
+            <div class="slot-session-label">${label}</div>
+            <div class="slot-full-badge">${t('sessionFullBooked')}</div>
+          </div>
+        `;
+      }
       return `
         <div class="slot-session-group">
           <div class="slot-session-label">${label}</div>
-          <div class="slot-full-badge">${t('sessionFullBooked')}</div>
+          <div class="slots-grid">
+            ${slots
+              .map(
+                (s) =>
+                  `<button type="button" class="slot-btn" data-slot="${s.id}">${s.label}</button>`
+              )
+              .join('')}
+          </div>
         </div>
       `;
-    }
-    return `
-      <div class="slot-session-group">
-        <div class="slot-session-label">${label}</div>
-        <div class="slots-grid">
-          ${slots
-            .map(
-              (s) =>
-                `<button type="button" class="slot-btn" data-slot="${s.id}">${s.label}</button>`
-            )
-            .join('')}
-        </div>
-      </div>
-    `;
-  };
+    };
 
-  container.innerHTML =
-    renderGroup(t('morningSessionLabel'), morningSlots) +
-    renderGroup(t('afternoonSessionLabel'), afternoonSlots);
+    container.innerHTML =
+      renderGroup(t('morningSessionLabel'), morningSlots) +
+      renderGroup(t('afternoonSessionLabel'), afternoonSlots);
 
-  container.querySelectorAll('.slot-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      container.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      bookingState.selectedSlot = btn.getAttribute('data-slot') || '';
+    container.querySelectorAll('.slot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        bookingState.selectedSlot = btn.getAttribute('data-slot') || '';
+      });
     });
-  });
 
-  if (noticeEl) {
-    noticeEl.style.display = totalSlots === 0 ? 'block' : 'none';
+    if (noticeEl) {
+      noticeEl.style.display = totalSlots === 0 ? 'block' : 'none';
+    }
+  } catch (err) {
+    console.error('[loadSlotsForDate] Error:', err);
+    container.innerHTML = `<div class="slot-full-badge">${t('sessionFullBooked')}</div>`;
   }
 }
 

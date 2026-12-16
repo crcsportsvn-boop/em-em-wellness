@@ -49,4 +49,13 @@ describe('Êm Êm Wellness - Project Harness', () => {
     expect(viewer).toContain('Math.min(window.devicePixelRatio, 1.75)');
     expect(viewer).toContain('export function stopAnimationLoop()');
   });
+
+  it('app.js đọc đúng morningSlots và afternoonSlots từ API/engine', () => {
+    const app = readProjectFile('app.js');
+
+    expect(app).toContain('availability.morningSlots');
+    expect(app).toContain('availability.afternoonSlots');
+    expect(app).not.toContain('availability.morning.slots');
+    expect(app).not.toContain('availability.afternoon.slots');
+  });
 });
