@@ -19,7 +19,7 @@ import {
   stopAnimationLoop
 } from './atlas-viewer.js';
 import { initI18n, getCurrentLang, t } from './i18n.js';
-import { getAvailableSlots, formatDateYYYYMMDD } from './lib/booking-slots.js';
+import { getAvailableSlots, formatDateYYYYMMDD, parseStartMinutes } from './lib/booking-slots.js';
 
 const GOOGLE_CALENDAR_PUBLIC_URL =
   'https://calendar.google.com/calendar/u/0?cid=OGY1YjAzMzFiZDc2OGYzZmQ2MzJiZmI1MTRhZTFlYzEzMGZjZGVkYmVkZDZhNWY0ZjQ3NzI4MDE4MGVlYWU1NkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t';
@@ -471,6 +471,7 @@ let bookingState = {
   selectedDate: '',
   selectedDateISO: '',
   selectedSlot: '',
+  selectedSlotRange: null,
   selectedDayIndex: 0,
   customerName: '',
   customerPhone: '',
@@ -626,6 +627,7 @@ async function loadSlotsForDate(dateISO) {
   if (!container) return;
 
   bookingState.selectedSlot = '';
+  bookingState.selectedSlotRange = null;
   container.innerHTML = `<div class="slots-loading">${t('loadingSlotsText')}</div>`;
   if (noticeEl) noticeEl.style.display = 'none';
 
@@ -666,6 +668,9 @@ async function loadSlotsForDate(dateISO) {
     const afternoonSlots = availability.afternoonSlots || [];
     const totalSlots = morningSlots.length + afternoonSlots.length;
 
+    const isEn = getCurrentLang() === 'en';
+    const checkinPrompt = isEn ? 'Check-in time' : 'Giờ check-in';
+
     const renderGroup = (label, slots) => {
       if (slots.length === 0) {
         return `
@@ -681,8 +686,24 @@ async function loadSlotsForDate(dateISO) {
           <div class="slots-grid">
             ${slots
               .map(
-                (s) =>
-                  `<button type="button" class="slot-btn" data-slot="${s.id}">${s.label}</button>`
+                (s) => `
+              <div class="slot-card"
+                   data-slot-id="${s.id}"
+                   data-min-time="${s.minTime}"
+                   data-max-time="${s.maxTime}"
+                   data-min-minutes="${s.minMinutes}"
+                   data-max-minutes="${s.maxMinutes}">
+                <button type="button" class="slot-btn">${s.label}</button>
+                <div class="slot-checkin-wrap">
+                  <label class="slot-checkin-label">${checkinPrompt} (${s.minTime} – ${s.maxTime})</label>
+                  <input type="time"
+                         class="slot-checkin-input"
+                         min="${s.minTime}"
+                         max="${s.maxTime}"
+                         value="${s.minTime}"
+                         step="300" />
+                </div>
+              </div>`
               )
               .join('')}
           </div>
@@ -694,12 +715,37 @@ async function loadSlotsForDate(dateISO) {
       renderGroup(t('morningSessionLabel'), morningSlots) +
       renderGroup(t('afternoonSessionLabel'), afternoonSlots);
 
-    container.querySelectorAll('.slot-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        bookingState.selectedSlot = btn.getAttribute('data-slot') || '';
-      });
+    container.querySelectorAll('.slot-card').forEach((card) => {
+      const btn = card.querySelector('.slot-btn');
+      const input = card.querySelector('.slot-checkin-input');
+      const minTime = card.getAttribute('data-min-time') || '';
+      const maxTime = card.getAttribute('data-max-time') || '';
+      const minMinutes = Number(card.getAttribute('data-min-minutes'));
+      const maxMinutes = Number(card.getAttribute('data-max-minutes'));
+
+      const activateCard = () => {
+        container.querySelectorAll('.slot-card').forEach((c) => c.classList.remove('selected'));
+        card.classList.add('selected');
+        bookingState.selectedSlotRange = { minTime, maxTime, minMinutes, maxMinutes };
+        bookingState.selectedSlot = (input && input.value) || minTime;
+        if (input) {
+          setTimeout(() => input.focus(), 20);
+        }
+      };
+
+      if (btn) btn.addEventListener('click', activateCard);
+      if (input) {
+        input.addEventListener('input', () => {
+          if (card.classList.contains('selected')) {
+            bookingState.selectedSlot = input.value;
+          }
+        });
+        input.addEventListener('change', () => {
+          if (card.classList.contains('selected')) {
+            bookingState.selectedSlot = input.value;
+          }
+        });
+      }
     });
 
     if (noticeEl) {
@@ -764,8 +810,19 @@ function validateWizardStep(step) {
     return true;
   }
   if (step === 2) {
-    if (!bookingState.selectedSlot) {
+    if (!bookingState.selectedSlot || !bookingState.selectedSlotRange) {
       alert(t('alertSelectSlot'));
+      return false;
+    }
+    const mins = parseStartMinutes(bookingState.selectedSlot);
+    const { minTime, maxTime, minMinutes, maxMinutes } = bookingState.selectedSlotRange;
+    if (Number.isNaN(mins) || mins < minMinutes || mins > maxMinutes) {
+      const isEn = getCurrentLang() === 'en';
+      alert(
+        isEn
+          ? `Please enter a check-in time between ${minTime} and ${maxTime}.`
+          : `Vui lòng nhập giờ check-in trong khung ${minTime} – ${maxTime}.`
+      );
       return false;
     }
     return true;

@@ -45,18 +45,14 @@ describe('Booking Slot Engine - Êm Êm Wellness', () => {
     expect(res.morningSlots).toHaveLength(1);
   });
 
-  it('Buổi chiều trống: cho phép chọn tự do từ 13:00 đến 16:00', () => {
-    const res = getAvailableSlots({ dateStr: WEEKDAY, existingBookings: [] });
-    expect(res.afternoonMode).toBe('free');
-    expect(res.afternoonSlots.map((s) => s.startTime)).toEqual([
-      '13:00',
-      '13:30',
-      '14:00',
-      '14:30',
-      '15:00',
-      '15:30',
-      '16:00',
-    ]);
+  it('Buổi chiều trống: hiển thị 2 slot mặc định (13:00 - 16:00 và 16:30 - 18:30 ngày thường / 17:30 cuối tuần)', () => {
+    const wd = getAvailableSlots({ dateStr: WEEKDAY, existingBookings: [] });
+    expect(wd.afternoonMode).toBe('free');
+    expect(wd.afternoonSlots.map((s) => s.id)).toEqual(['13:00 - 16:00', '16:30 - 18:30']);
+
+    const we = getAvailableSlots({ dateStr: WEEKEND, existingBookings: [] });
+    expect(we.afternoonMode).toBe('free');
+    expect(we.afternoonSlots.map((s) => s.id)).toEqual(['13:00 - 16:00', '16:30 - 17:30']);
   });
 
   it('Buổi chiều: khách 1 chọn giờ lỡ cỡ (14:30 < H < 16:30) -> buổi chiều Full booked', () => {
@@ -111,13 +107,27 @@ describe('Booking Slot Engine - Êm Êm Wellness', () => {
     expect(res.afternoonSlots).toHaveLength(0);
   });
 
-  it('validateSlotSelection chặn đặt trùng và chấp nhận slot hợp lệ', () => {
-    const existing = [{ date: WEEKDAY, timeSlot: '09:00 - 10:30', status: 'confirmed' }];
+  it('validateSlotSelection chấp nhận giờ check-in trong khoảng hợp lệ và chặn giờ ngoài khoảng / trùng', () => {
+    const existing = [{ date: WEEKDAY, timeSlot: '09:45', status: 'confirmed' }];
     expect(
-      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '09:00 - 10:30', existingBookings: existing }).valid
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '09:00', existingBookings: existing }).valid
     ).toBe(false);
     expect(
-      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '15:00', existingBookings: existing }).valid
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '09:45', existingBookings: [] }).valid
+    ).toBe(true);
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '11:00', existingBookings: [] }).valid
+    ).toBe(false);
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '15:15', existingBookings: existing }).valid
+    ).toBe(true);
+
+    const withSlot2 = [{ date: WEEKDAY, timeSlot: '17:00', status: 'confirmed' }];
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '15:00', existingBookings: withSlot2 }).valid
+    ).toBe(false);
+    expect(
+      validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '14:00', existingBookings: withSlot2 }).valid
     ).toBe(true);
   });
 });
