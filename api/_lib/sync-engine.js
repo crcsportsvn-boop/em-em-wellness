@@ -12,6 +12,7 @@ import {
   appendRow,
   createCalendarEvent,
   deleteCalendarEvent,
+  getCalendarEventStatus,
   isCalendarConfigured,
   isSheetsConfigured,
   listCalendarEvents,
@@ -174,8 +175,26 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       continue;
     }
 
-    // 1b. Active Sheet row missing Calendar_Event_ID -> link existing or create new on Calendar
-    if (!calEventId) {
+    // 1c. Active Sheet row has Calendar_Event_ID, but it's not in activeEventsById -> verify real Calendar status
+    let needsCreateOrLink = !calEventId;
+    if (calEventId && calEventId !== 'DELETED' && !activeEventsById.has(calEventId)) {
+      const evStatus = await getCalendarEventStatus(calEventId);
+      if (evStatus === 'cancelled') {
+        await updateRange(`Bookings!N${sheetRowNum}:P${sheetRowNum}`, [
+          ['cancelled', row[14] || new Date().toISOString(), 'DELETED'],
+        ]);
+        summary.cancelledFromCalendar += 1;
+        continue;
+      } else if (evStatus === 'not_found') {
+        // Fake/invalid Calendar ID typed manually -> do NOT cancel; create/link real Calendar event instead
+        needsCreateOrLink = true;
+      } else {
+        continue;
+      }
+    }
+
+    // 1b. Active Sheet row missing Calendar_Event_ID (or had invalid ID) -> link existing or create new on Calendar
+    if (needsCreateOrLink) {
       const startMins = parseStartMinutes(timeSlot);
       if (Number.isNaN(startMins)) continue;
 
@@ -225,15 +244,6 @@ export async function syncTwoWay({ dateStr = null } = {}) {
         ]);
         summary.createdOnCalendar += 1;
       }
-      continue;
-    }
-
-    // 1c. Active Sheet row has Calendar_Event_ID, but event was deleted on Calendar -> mark cancelled
-    if (calEventId !== 'DELETED' && !activeEventsById.has(calEventId)) {
-      await updateRange(`Bookings!N${sheetRowNum}:P${sheetRowNum}`, [
-        ['cancelled', row[14] || new Date().toISOString(), 'DELETED'],
-      ]);
-      summary.cancelledFromCalendar += 1;
       continue;
     }
 

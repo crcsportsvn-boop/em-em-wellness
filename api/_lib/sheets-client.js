@@ -310,3 +310,22 @@ export async function updateCalendarEvent(eventId, { summary, description, date,
   }
   return res.json();
 }
+
+export async function getCalendarEventStatus(eventId) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId || !eventId) return 'not_found';
+
+  const token = await getAccessToken();
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 404 || res.status === 410) {
+    return 'not_found';
+  }
+  if (!res.ok) {
+    return 'unknown';
+  }
+  const data = await res.json();
+  return data?.status === 'cancelled' ? 'cancelled' : 'confirmed';
+}
