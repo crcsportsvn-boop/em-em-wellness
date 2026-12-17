@@ -1,6 +1,18 @@
 import { getAvailableSlots, isValidCalendarDate } from '../lib/booking-slots.js';
 import { applySecurityHeaders } from './_lib/security.js';
 import { isSheetsConfigured, readRange } from './_lib/sheets-client.js';
+import { syncTwoWay } from './_lib/sync-engine.js';
+
+function normalizeRowDate(raw) {
+  const s = String(raw || '').trim();
+  if (isValidCalendarDate(s)) return s;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    const candidate = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    if (isValidCalendarDate(candidate)) return candidate;
+  }
+  return s;
+}
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res);
@@ -18,14 +30,18 @@ export default async function handler(req, res) {
   }
 
   try {
+    await syncTwoWay({ dateStr }).catch((syncErr) => {
+      console.error('[GET /api/slots] Two-way sync warning:', syncErr);
+    });
+
     let existingBookings = [];
     if (isSheetsConfigured()) {
       const rows = await readRange('Bookings!A2:N');
       existingBookings = rows
-        .filter((r) => r[1] === dateStr)
+        .filter((r) => normalizeRowDate(r[1]) === dateStr)
         .map((r) => ({
           id: r[0],
-          date: r[1],
+          date: dateStr,
           timeSlot: r[2],
           session: r[3],
           status: r[13] || 'confirmed',

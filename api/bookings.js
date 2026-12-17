@@ -1,7 +1,19 @@
 import crypto from 'node:crypto';
-import { validateSlotSelection } from '../lib/booking-slots.js';
+import { isValidCalendarDate, validateSlotSelection } from '../lib/booking-slots.js';
 import { applySecurityHeaders, checkRateLimit, parseSheetNumber, validateBookingPayload } from './_lib/security.js';
 import { appendRow, createCalendarEvent, isCalendarConfigured, isSheetsConfigured, readRange } from './_lib/sheets-client.js';
+import { syncTwoWay } from './_lib/sync-engine.js';
+
+function normalizeRowDate(raw) {
+  const s = String(raw || '').trim();
+  if (isValidCalendarDate(s)) return s;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    const candidate = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    if (isValidCalendarDate(candidate)) return candidate;
+  }
+  return s;
+}
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res);
@@ -40,14 +52,15 @@ export default async function handler(req, res) {
     let pricingRows = [];
 
     if (isSheetsConfigured()) {
+      await syncTwoWay({ dateStr: date }).catch(() => {});
       const [bookingRows, priceRows] = await Promise.all([
         readRange('Bookings!A2:N'),
         readRange('Pricing_Sales!A2:F').catch(() => []),
       ]);
       existingBookings = bookingRows
-        .filter((r) => r[1] === date)
+        .filter((r) => normalizeRowDate(r[1]) === date)
         .map((r) => ({
-          date: r[1],
+          date,
           timeSlot: r[2],
           status: r[13] || 'confirmed',
         }));
@@ -89,31 +102,12 @@ export default async function handler(req, res) {
     const bookingId = `EM-${date.replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
     const createdAt = new Date().toISOString();
 
-    if (isSheetsConfigured()) {
-      await appendRow('Bookings!A:O', [
-        bookingId,
-        date,
-        slotCheck.slot.id,
-        slotCheck.slot.session === 'morning' ? 'Sáng' : 'Chiều',
-        service,
-        duration,
-        basePrice,
-        discountPct,
-        finalPrice,
-        customerName,
-        customerPhone,
-        healthConfirmed ? 'YES' : 'NO',
-        note,
-        'confirmed',
-        createdAt,
-      ]);
-    }
-
     let calendarSynced = false;
+    let calendarEventId = '';
     let calendarError = null;
     if (isCalendarConfigured()) {
       try {
-        await createCalendarEvent({
+        const calRes = await createCalendarEvent({
           summary: `${service} - ${customerName}`,
           description: [
             `Mã đặt chỗ: ${bookingId}`,
@@ -130,11 +124,33 @@ export default async function handler(req, res) {
           startMinutes: slotCheck.slot.startMinutes,
           endMinutes: slotCheck.slot.endMinutes,
         });
-        calendarSynced = true;
+        calendarEventId = calRes?.id || '';
+        calendarSynced = Boolean(calendarEventId);
       } catch (calErr) {
         calendarError = calErr?.message || 'Calendar sync failed';
         console.error('[POST /api/bookings] Calendar sync error:', calErr);
       }
+    }
+
+    if (isSheetsConfigured()) {
+      await appendRow('Bookings!A:P', [
+        bookingId,
+        date,
+        slotCheck.slot.id,
+        slotCheck.slot.session === 'morning' ? 'Sáng' : 'Chiều',
+        service,
+        duration,
+        basePrice,
+        discountPct,
+        finalPrice,
+        customerName,
+        customerPhone,
+        healthConfirmed ? 'YES' : 'NO',
+        note,
+        'confirmed',
+        createdAt,
+        calendarEventId,
+      ]);
     }
 
     return res.status(201).json({
@@ -149,6 +165,7 @@ export default async function handler(req, res) {
       finalPrice,
       persisted: isSheetsConfigured(),
       calendarSynced,
+      ...(calendarEventId ? { calendarEventId } : {}),
       ...(calendarError ? { calendarError } : {}),
     });
   } catch (err) {

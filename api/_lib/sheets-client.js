@@ -148,6 +148,24 @@ export async function appendRow(range, rowValues) {
   return res.json();
 }
 
+export async function updateRange(range, values) {
+  const token = await getAccessToken();
+  const sheetId = getSheetId();
+  const url = `${SHEETS_BASE}/${sheetId}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ values }),
+  });
+  if (!res.ok) {
+    throw new Error(`Sheets updateRange failed (${res.status}): ${await res.text()}`);
+  }
+  return res.json();
+}
+
 function formatTimeIsoOffset(date, totalMinutes) {
   const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
   const mm = String(totalMinutes % 60).padStart(2, '0');
@@ -184,4 +202,47 @@ export async function createCalendarEvent({ summary, description, date, startMin
     throw new Error(`Calendar createEvent failed (${res.status}): ${await res.text()}`);
   }
   return res.json();
+}
+
+export async function listCalendarEvents({ timeMin, timeMax }) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId) return [];
+
+  const token = await getAccessToken();
+  const params = new URLSearchParams({
+    singleEvents: 'true',
+    showDeleted: 'false',
+    maxResults: '250',
+  });
+  if (timeMin) params.set('timeMin', timeMin);
+  if (timeMax) params.set('timeMax', timeMax);
+
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events?${params.toString()}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Calendar listEvents failed (${res.status}): ${await res.text()}`);
+  }
+  const data = await res.json();
+  return data.items || [];
+}
+
+export async function deleteCalendarEvent(eventId) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId || !eventId) return false;
+
+  const token = await getAccessToken();
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`;
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 404 || res.status === 410) {
+    return true;
+  }
+  if (!res.ok) {
+    throw new Error(`Calendar deleteEvent failed (${res.status}): ${await res.text()}`);
+  }
+  return true;
 }
