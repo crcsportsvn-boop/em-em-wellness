@@ -236,14 +236,11 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     if (knownEventIds.has(evId)) continue;
 
     const descBookingId = extractBookingIdFromDescription(ev.description);
-    if (descBookingId && knownBookingIds.has(descBookingId)) continue;
+    const createdByBot = String(ev.creator?.email || '').toLowerCase().includes('gserviceaccount.com');
 
-    // If this event was originally created by our bot / website (not manually on Calendar),
-    // its absence from Bookings means the user hard-deleted the row on Google Sheet -> delete from Calendar.
-    const createdByBot =
-      Boolean(descBookingId) ||
-      String(ev.creator?.email || '').toLowerCase().includes('gserviceaccount.com');
     if (createdByBot) {
+      if (descBookingId && knownBookingIds.has(descBookingId)) continue;
+      // Bot-created event whose row was hard-deleted on Google Sheet -> delete from Calendar.
       await deleteCalendarEvent(evId);
       summary.deletedOnCalendar += 1;
       continue;
