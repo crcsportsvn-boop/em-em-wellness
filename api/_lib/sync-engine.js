@@ -1,14 +1,13 @@
 /**
  * Two-way sync engine between Google Sheets (Bookings!A2:P) and Google Calendar.
- * - Sheet -> Calendar:
- *   - Rows with Status === 'cancelled' and a Calendar_Event_ID -> delete event on Calendar and mark 'DELETED'.
- *   - Active rows within window without a Calendar_Event_ID -> create event on Calendar and write ID to col P.
- * - Calendar -> Sheet:
- *   - Calendar events within window whose ID is not in col P -> append row to Bookings!A:P.
- *   - Active Sheet rows within window whose Calendar_Event_ID no longer exists on Calendar -> mark Status = 'cancelled', col P = 'DELETED'.
+ * Deduplication guarantees:
+ * - Never creates a duplicate Calendar event if an active event already matches Booking_ID or date+time.
+ * - Never imports a Calendar event into Sheet if its Booking_ID or date+time already exists in Bookings.
+ * - Parses "Service - CustomerName" and looks up Pricing_Sales for manual Calendar events.
  */
 
 import { formatDateYYYYMMDD, isValidCalendarDate, parseStartMinutes } from '../../lib/booking-slots.js';
+import { parseSheetNumber } from './security.js';
 import {
   appendRow,
   createCalendarEvent,
@@ -56,6 +55,28 @@ function formatHHMM(totalMinutes) {
   return `${h}:${m}`;
 }
 
+function extractBookingIdFromDescription(desc) {
+  const match = String(desc || '').match(/Mã đặt chỗ:\s*(EM-[A-Z0-9-]+|CAL-[A-Z0-9-]+)/i);
+  return match ? match[1].trim() : null;
+}
+
+function parseSummaryParts(summary) {
+  const clean = String(summary || '')
+    .replace(/^\[êm êm\]\s*/i, '')
+    .trim();
+  const parts = clean.split(/\s+-\s+/);
+  if (parts.length >= 2) {
+    return {
+      service: parts[0].trim(),
+      customerName: parts.slice(1).join(' - ').trim(),
+    };
+  }
+  return {
+    service: clean || 'Lịch từ Google Calendar',
+    customerName: clean || 'Khách Calendar',
+  };
+}
+
 export async function syncTwoWay({ dateStr = null } = {}) {
   const summary = {
     synced: false,
@@ -85,8 +106,9 @@ export async function syncTwoWay({ dateStr = null } = {}) {
   const timeMin = `${windowStart}T00:00:00+07:00`;
   const timeMax = `${windowEnd}T23:59:59+07:00`;
 
-  const [rows, calendarEvents] = await Promise.all([
+  const [rows, pricingRows, calendarEvents] = await Promise.all([
     readRange('Bookings!A2:P'),
+    readRange('Pricing_Sales!A2:F').catch(() => []),
     listCalendarEvents({ timeMin, timeMax }),
   ]);
 
@@ -98,6 +120,24 @@ export async function syncTwoWay({ dateStr = null } = {}) {
   }
 
   const knownEventIds = new Set();
+  const knownBookingIds = new Set();
+  const activeSlotKeys = new Set();
+
+  for (const row of rows) {
+    const bId = String(row?.[0] || '').trim();
+    const rDate = normalizeSheetDate(row?.[1]);
+    const tSlot = String(row?.[2] || '').trim();
+    const st = String(row?.[13] || 'confirmed').trim().toLowerCase();
+    const cId = String(row?.[15] || '').trim();
+    if (bId) knownBookingIds.add(bId);
+    if (cId && cId !== 'DELETED') knownEventIds.add(cId);
+    if (rDate && st !== 'cancelled' && st !== 'canceled') {
+      const mins = parseStartMinutes(tSlot);
+      if (!Number.isNaN(mins)) {
+        activeSlotKeys.add(`${rDate}|${mins}`);
+      }
+    }
+  }
 
   // 1. Reconcile Sheet rows against Calendar
   for (let i = 0; i < rows.length; i++) {
@@ -116,10 +156,6 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     const status = String(row[13] || 'confirmed').trim().toLowerCase();
     const calEventId = String(row[15] || '').trim();
 
-    if (calEventId && calEventId !== 'DELETED') {
-      knownEventIds.add(calEventId);
-    }
-
     const inWindow = Boolean(rowDate && rowDate >= windowStart && rowDate <= windowEnd);
 
     // 1a. Sheet cancelled -> delete from Calendar
@@ -134,10 +170,31 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       continue;
     }
 
-    // 1b. Active Sheet row missing Calendar_Event_ID -> create on Calendar
+    // 1b. Active Sheet row missing Calendar_Event_ID -> link existing or create new on Calendar
     if (!calEventId) {
       const startMins = parseStartMinutes(timeSlot);
       if (Number.isNaN(startMins)) continue;
+
+      let existingEv = null;
+      for (const ev of activeEventsById.values()) {
+        const descBookingId = extractBookingIdFromDescription(ev.description);
+        const evDate = getVnDateStr(ev.start?.dateTime);
+        const evMins = getVnMinutes(ev.start?.dateTime);
+        if (
+          (bookingId && descBookingId === bookingId) ||
+          (evDate === rowDate && evMins === startMins)
+        ) {
+          existingEv = ev;
+          break;
+        }
+      }
+
+      if (existingEv?.id) {
+        knownEventIds.add(existingEv.id);
+        await updateRange(`Bookings!P${sheetRowNum}`, [[existingEv.id]]);
+        continue;
+      }
+
       const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
       const ev = await createCalendarEvent({
         summary: `${service} - ${customerName}`,
@@ -178,13 +235,26 @@ export async function syncTwoWay({ dateStr = null } = {}) {
   for (const [evId, ev] of activeEventsById.entries()) {
     if (knownEventIds.has(evId)) continue;
 
+    const descBookingId = extractBookingIdFromDescription(ev.description);
+    if (descBookingId && knownBookingIds.has(descBookingId)) continue;
+
     const evDate = getVnDateStr(ev.start?.dateTime);
     const startMins = getVnMinutes(ev.start?.dateTime);
     if (!evDate || Number.isNaN(startMins)) continue;
 
+    const slotKey = `${evDate}|${startMins}`;
+    if (activeSlotKeys.has(slotKey)) continue;
+
     const timeStr = formatHHMM(startMins);
     const sessionLabel = startMins < 12 * 60 ? 'Sáng' : 'Chiều';
-    const rawTitle = String(ev.summary || 'Lịch từ Google Calendar').trim();
+    const { service, customerName } = parseSummaryParts(ev.summary);
+    const matchedPrice = pricingRows.find(
+      (r) => String(r[1] || '').trim().toLowerCase() === service.toLowerCase()
+    );
+    const duration = matchedPrice ? matchedPrice[2] || '' : '';
+    const basePrice = matchedPrice ? Number(String(matchedPrice[3] || '0').replace(/[^\d]/g, '')) : 0;
+    const discountPct = matchedPrice ? parseSheetNumber(matchedPrice[4]) : 0;
+    const finalPrice = Math.round(basePrice * (1 - Math.min(Math.max(discountPct, 0), 100) / 100));
     const shortId = `CAL-${evId.slice(0, 6).toUpperCase()}`;
 
     await appendRow('Bookings!A:P', [
@@ -192,12 +262,12 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       evDate,
       timeStr,
       sessionLabel,
-      rawTitle,
-      '',
-      0,
-      0,
-      0,
-      rawTitle,
+      service,
+      duration,
+      basePrice,
+      discountPct,
+      finalPrice,
+      customerName,
       '',
       'YES',
       String(ev.description || 'Thêm từ Google Calendar').slice(0, 200),
@@ -205,6 +275,8 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       new Date().toISOString(),
       evId,
     ]);
+    knownEventIds.add(evId);
+    activeSlotKeys.add(slotKey);
     summary.importedFromCalendar += 1;
   }
 
