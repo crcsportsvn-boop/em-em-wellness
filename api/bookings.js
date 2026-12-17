@@ -104,6 +104,7 @@ export default async function handler(req, res) {
 
     let calendarSynced = false;
     let calendarEventId = '';
+    let calendarUpdatedAt = createdAt;
     let calendarError = null;
     if (isCalendarConfigured()) {
       try {
@@ -125,6 +126,7 @@ export default async function handler(req, res) {
           endMinutes: slotCheck.slot.endMinutes,
         });
         calendarEventId = calRes?.id || '';
+        calendarUpdatedAt = calRes?.updated || createdAt;
         calendarSynced = Boolean(calendarEventId);
       } catch (calErr) {
         calendarError = calErr?.message || 'Calendar sync failed';
@@ -148,7 +150,7 @@ export default async function handler(req, res) {
         healthConfirmed ? 'YES' : 'NO',
         note,
         'confirmed',
-        createdAt,
+        calendarUpdatedAt,
         calendarEventId,
       ]);
     }

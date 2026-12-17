@@ -86,6 +86,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     updatedOnCalendar: 0,
     deletedOnCalendar: 0,
     importedFromCalendar: 0,
+    updatedFromCalendar: 0,
     cancelledFromCalendar: 0,
   };
 
@@ -219,7 +220,9 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       if (ev?.id) {
         knownEventIds.add(ev.id);
         activeEventsById.set(ev.id, ev);
-        await updateRange(`Bookings!P${sheetRowNum}`, [[ev.id]]);
+        await updateRange(`Bookings!O${sheetRowNum}:P${sheetRowNum}`, [
+          [ev.updated || new Date().toISOString(), ev.id],
+        ]);
         summary.createdOnCalendar += 1;
       }
       continue;
@@ -234,18 +237,62 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       continue;
     }
 
-    // 1d. Active Sheet row & Calendar event both exist -> sync date/time/summary edits from Sheet to Calendar
+    // 1d. Active Sheet row & Calendar event both exist -> two-way edit sync
     if (calEventId !== 'DELETED' && activeEventsById.has(calEventId)) {
       const ev = activeEventsById.get(calEventId);
       const startMins = parseStartMinutes(timeSlot);
-      if (!Number.isNaN(startMins)) {
-        const evDate = getVnDateStr(ev.start?.dateTime);
-        const evMins = getVnMinutes(ev.start?.dateTime);
-        const expectedSummary = `${service} - ${customerName}`;
-        const currentSummary = String(ev.summary || '').trim();
-        if (rowDate !== evDate || startMins !== evMins || expectedSummary !== currentSummary) {
+      const evDate = getVnDateStr(ev.start?.dateTime);
+      const evMins = getVnMinutes(ev.start?.dateTime);
+      const expectedSummary = `${service} - ${customerName}`;
+      const currentSummary = String(ev.summary || '').trim();
+
+      const hasDiff =
+        !Number.isNaN(startMins) &&
+        evDate &&
+        !Number.isNaN(evMins) &&
+        (rowDate !== evDate || startMins !== evMins || expectedSummary !== currentSummary);
+
+      if (hasDiff) {
+        const evUpdatedMs = Date.parse(ev.updated || '');
+        const sheetSyncedMs = Date.parse(row[14] || '');
+        const calendarIsNewer =
+          !Number.isNaN(evUpdatedMs) &&
+          (Number.isNaN(sheetSyncedMs) || evUpdatedMs > sheetSyncedMs + 5000);
+
+        if (calendarIsNewer) {
+          const parsed = parseSummaryParts(currentSummary);
+          const matchedPrice = pricingRows.find(
+            (r) => String(r[1] || '').trim().toLowerCase() === parsed.service.toLowerCase()
+          );
+          const newDuration = matchedPrice ? matchedPrice[2] || duration : duration;
+          const newBasePrice = matchedPrice
+            ? Number(String(matchedPrice[3] || '0').replace(/[^\d]/g, ''))
+            : Number(row[6] || 0) || 0;
+          const newDiscountPct = matchedPrice
+            ? parseSheetNumber(matchedPrice[4])
+            : parseSheetNumber(row[7]);
+          const newFinalPrice = matchedPrice
+            ? Math.round(newBasePrice * (1 - Math.min(Math.max(newDiscountPct, 0), 100) / 100))
+            : finalPrice;
+
+          await updateRange(`Bookings!B${sheetRowNum}:J${sheetRowNum}`, [
+            [
+              evDate,
+              formatHHMM(evMins),
+              evMins < 12 * 60 ? 'Sáng' : 'Chiều',
+              parsed.service,
+              newDuration,
+              newBasePrice,
+              newDiscountPct,
+              newFinalPrice,
+              parsed.customerName,
+            ],
+          ]);
+          await updateRange(`Bookings!O${sheetRowNum}`, [[ev.updated || new Date().toISOString()]]);
+          summary.updatedFromCalendar += 1;
+        } else {
           const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
-          await updateCalendarEvent(calEventId, {
+          const updatedEv = await updateCalendarEvent(calEventId, {
             summary: expectedSummary,
             description: [
               bookingId ? `Mã đặt chỗ: ${bookingId}` : null,
@@ -264,6 +311,9 @@ export async function syncTwoWay({ dateStr = null } = {}) {
             startMinutes: startMins,
             endMinutes: startMins + durationMins,
           });
+          await updateRange(`Bookings!O${sheetRowNum}`, [
+            [updatedEv?.updated || new Date().toISOString()],
+          ]);
           summary.updatedOnCalendar += 1;
         }
       }
@@ -320,7 +370,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       'YES',
       String(ev.description || 'Thêm từ Google Calendar').slice(0, 200),
       'confirmed',
-      new Date().toISOString(),
+      ev.updated || new Date().toISOString(),
       evId,
     ]);
     await markCalendarEventSynced(evId).catch(() => {});
