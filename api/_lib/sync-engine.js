@@ -17,6 +17,7 @@ import {
   listCalendarEvents,
   markCalendarEventSynced,
   readRange,
+  updateCalendarEvent,
   updateRange,
 } from './sheets-client.js';
 
@@ -82,6 +83,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
   const summary = {
     synced: false,
     createdOnCalendar: 0,
+    updatedOnCalendar: 0,
     deletedOnCalendar: 0,
     importedFromCalendar: 0,
     cancelledFromCalendar: 0,
@@ -229,6 +231,42 @@ export async function syncTwoWay({ dateStr = null } = {}) {
         ['cancelled', row[14] || new Date().toISOString(), 'DELETED'],
       ]);
       summary.cancelledFromCalendar += 1;
+      continue;
+    }
+
+    // 1d. Active Sheet row & Calendar event both exist -> sync date/time/summary edits from Sheet to Calendar
+    if (calEventId !== 'DELETED' && activeEventsById.has(calEventId)) {
+      const ev = activeEventsById.get(calEventId);
+      const startMins = parseStartMinutes(timeSlot);
+      if (!Number.isNaN(startMins)) {
+        const evDate = getVnDateStr(ev.start?.dateTime);
+        const evMins = getVnMinutes(ev.start?.dateTime);
+        const expectedSummary = `${service} - ${customerName}`;
+        const currentSummary = String(ev.summary || '').trim();
+        if (rowDate !== evDate || startMins !== evMins || expectedSummary !== currentSummary) {
+          const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
+          await updateCalendarEvent(calEventId, {
+            summary: expectedSummary,
+            description: [
+              bookingId ? `Mã đặt chỗ: ${bookingId}` : null,
+              `Khách hàng: ${customerName}`,
+              customerPhone ? `Số điện thoại: ${customerPhone}` : null,
+              `Dịch vụ: ${service}${duration ? ` (${duration})` : ''}`,
+              finalPrice > 0 ? `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ` : null,
+              healthConfirmed
+                ? `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed}`
+                : null,
+              note ? `Ghi chú: ${note}` : null,
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            date: rowDate,
+            startMinutes: startMins,
+            endMinutes: startMins + durationMins,
+          });
+          summary.updatedOnCalendar += 1;
+        }
+      }
     }
   }
 

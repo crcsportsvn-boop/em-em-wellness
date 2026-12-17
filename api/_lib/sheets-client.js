@@ -274,3 +274,39 @@ export async function markCalendarEventSynced(eventId) {
   });
   return res.ok;
 }
+
+export async function updateCalendarEvent(eventId, { summary, description, date, startMinutes, endMinutes }) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId || !eventId) return null;
+
+  const token = await getAccessToken();
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      summary,
+      description,
+      start: {
+        dateTime: formatTimeIsoOffset(date, startMinutes),
+        timeZone: 'Asia/Ho_Chi_Minh',
+      },
+      end: {
+        dateTime: formatTimeIsoOffset(date, endMinutes),
+        timeZone: 'Asia/Ho_Chi_Minh',
+      },
+      extendedProperties: {
+        private: {
+          ememSynced: '1',
+        },
+      },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Calendar updateEvent failed (${res.status}): ${await res.text()}`);
+  }
+  return res.json();
+}
