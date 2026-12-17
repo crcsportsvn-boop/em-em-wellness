@@ -231,12 +231,23 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     }
   }
 
-  // 2. Import Calendar-created events that are not yet in Sheet
+  // 2. Reconcile Calendar events that are not in Sheet
   for (const [evId, ev] of activeEventsById.entries()) {
     if (knownEventIds.has(evId)) continue;
 
     const descBookingId = extractBookingIdFromDescription(ev.description);
     if (descBookingId && knownBookingIds.has(descBookingId)) continue;
+
+    // If this event was originally created by our bot / website (not manually on Calendar),
+    // its absence from Bookings means the user hard-deleted the row on Google Sheet -> delete from Calendar.
+    const createdByBot =
+      Boolean(descBookingId) ||
+      String(ev.creator?.email || '').toLowerCase().includes('gserviceaccount.com');
+    if (createdByBot) {
+      await deleteCalendarEvent(evId);
+      summary.deletedOnCalendar += 1;
+      continue;
+    }
 
     const evDate = getVnDateStr(ev.start?.dateTime);
     const startMins = getVnMinutes(ev.start?.dateTime);
