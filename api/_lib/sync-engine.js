@@ -15,6 +15,7 @@ import {
   isCalendarConfigured,
   isSheetsConfigured,
   listCalendarEvents,
+  markCalendarEventSynced,
   readRange,
   updateRange,
 } from './sheets-client.js';
@@ -237,10 +238,11 @@ export async function syncTwoWay({ dateStr = null } = {}) {
 
     const descBookingId = extractBookingIdFromDescription(ev.description);
     const createdByBot = String(ev.creator?.email || '').toLowerCase().includes('gserviceaccount.com');
+    const wasPreviouslySynced = ev.extendedProperties?.private?.ememSynced === '1' || createdByBot;
 
-    if (createdByBot) {
-      if (descBookingId && knownBookingIds.has(descBookingId)) continue;
-      // Bot-created event whose row was hard-deleted on Google Sheet -> delete from Calendar.
+    if (wasPreviouslySynced) {
+      if (createdByBot && descBookingId && knownBookingIds.has(descBookingId)) continue;
+      // Event was previously synced to Sheet, and its row was hard-deleted on Sheet -> delete from Calendar.
       await deleteCalendarEvent(evId);
       summary.deletedOnCalendar += 1;
       continue;
@@ -283,6 +285,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       new Date().toISOString(),
       evId,
     ]);
+    await markCalendarEventSynced(evId).catch(() => {});
     knownEventIds.add(evId);
     activeSlotKeys.add(slotKey);
     summary.importedFromCalendar += 1;

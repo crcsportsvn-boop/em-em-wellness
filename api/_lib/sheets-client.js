@@ -195,6 +195,11 @@ export async function createCalendarEvent({ summary, description, date, startMin
         dateTime: formatTimeIsoOffset(date, endMinutes),
         timeZone: 'Asia/Ho_Chi_Minh',
       },
+      extendedProperties: {
+        private: {
+          ememSynced: '1',
+        },
+      },
     }),
   });
 
@@ -245,4 +250,27 @@ export async function deleteCalendarEvent(eventId) {
     throw new Error(`Calendar deleteEvent failed (${res.status}): ${await res.text()}`);
   }
   return true;
+}
+
+export async function markCalendarEventSynced(eventId) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID;
+  if (!calendarId || !eventId) return false;
+
+  const token = await getAccessToken();
+  const url = `${CALENDAR_BASE}/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      extendedProperties: {
+        private: {
+          ememSynced: '1',
+        },
+      },
+    }),
+  });
+  return res.ok;
 }
