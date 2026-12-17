@@ -708,7 +708,7 @@ async function loadSlotsForDate(dateISO) {
     const totalSlots = morningSlots.length + afternoonSlots.length;
 
     const isEn = getCurrentLang() === 'en';
-    const checkinPrompt = isEn ? 'Check-in' : 'Giờ check-in';
+    const checkinPrompt = isEn ? 'Arrival time' : 'Giờ bạn đến';
 
     const buildTimeOptions = (minMins, maxMins) => {
       const opts = [];

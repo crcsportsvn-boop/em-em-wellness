@@ -1205,6 +1205,13 @@ a {
   line-height: 1;
 }
 
+.slot-helper-note {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: -0.15rem 0 0.55rem;
+  line-height: 1.35;
+}
+
 .slots-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -2102,7 +2109,14 @@ a {
     font-size: 0.86rem;
   }
 
-  .slots-grid {
+  .slot-helper-note {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: -0.15rem 0 0.55rem;
+  line-height: 1.35;
+}
+
+.slots-grid {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 0.45rem;
   }
