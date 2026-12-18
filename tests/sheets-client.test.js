@@ -34,4 +34,14 @@ describe('findNextEmptyRow', () => {
     ];
     expect(findNextEmptyRow(rows)).toBe(4);
   });
+
+  it('trả về hàng trống đầu tiên (hàng 10) ngay cả khi có dữ liệu cũ ở hàng 1000/1001', () => {
+    const rows = [
+      ['Booking_ID', 'Date', 'Time_Slot'],
+      ...Array.from({ length: 8 }, (_, idx) => [`EM-${idx + 1}`, '2026-12-18', '09:00']),
+      ...Array.from({ length: 990 }, () => ['', '', '']),
+      ['EM-OLD', '2026-12-01', '14:00'],
+    ];
+    expect(findNextEmptyRow(rows)).toBe(10);
+  });
 });

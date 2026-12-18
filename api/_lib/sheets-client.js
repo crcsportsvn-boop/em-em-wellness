@@ -131,20 +131,21 @@ export async function readRange(range) {
 }
 
 /**
- * Returns the 1-based row index of the next empty row after the last row
- * containing at least one non-empty cell, never below row 2 (preserves header).
+ * Returns the 1-based row index of the first empty row starting from row 2
+ * (preserves header row 1 and skips any stray rows at the bottom of the sheet).
  */
 export function findNextEmptyRow(rows) {
-  if (!Array.isArray(rows) || rows.length === 0) return 2;
+  if (!Array.isArray(rows) || rows.length <= 1) return 2;
 
-  let lastNonEmptyRow = 0;
-  for (let i = 0; i < rows.length; i++) {
+  for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
-    if (Array.isArray(row) && row.some((cell) => String(cell ?? '').trim() !== '')) {
-      lastNonEmptyRow = i + 1;
+    const hasValue =
+      Array.isArray(row) && row.some((cell) => String(cell ?? '').trim() !== '');
+    if (!hasValue) {
+      return i + 1;
     }
   }
-  return Math.max(lastNonEmptyRow + 1, 2);
+  return Math.max(rows.length + 1, 2);
 }
 
 export async function appendRow(range, rowValues) {
@@ -157,7 +158,15 @@ export async function appendRow(range, rowValues) {
         : `${sheetName}!${startCol}:${startCol}`;
     const existingRows = await readRange(probeRange);
     const nextRow = findNextEmptyRow(existingRows);
-    return updateRange(`${sheetName}!${startCol}${nextRow}:${endCol}${nextRow}`, [rowValues]);
+    try {
+      return await updateRange(`${sheetName}!${startCol}${nextRow}:${endCol}${nextRow}`, [rowValues]);
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (!/exceeds grid limits|Unable to parse range/i.test(msg)) {
+        throw err;
+      }
+      // Fall through to :append when the sheet grid is genuinely full
+    }
   }
 
   const token = await getAccessToken();
