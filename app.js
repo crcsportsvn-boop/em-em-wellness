@@ -326,7 +326,7 @@ let currentFocusedMuscleId = null;
 
 function preloadAtlasInBackground() {
   const lazyWarmup = () => {
-    fetch('/models/atlas.json', { priority: 'low' }).catch(() => {});
+    fetch('/models/atlas.json?v=2', { priority: 'low' }).catch(() => {});
   };
 
   if ('requestIdleCallback' in window) {

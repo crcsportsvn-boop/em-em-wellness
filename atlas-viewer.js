@@ -350,7 +350,7 @@ async function loadBodyParts3DData() {
   }, 2000);
 
   try {
-    const catalogRes = await fetch('/models/atlas.json');
+    const catalogRes = await fetch('/models/atlas.json?v=2');
     if (!catalogRes.ok) throw new Error('Không thể tải danh mục atlas.json');
     atlasCatalog = await catalogRes.json();
 
@@ -517,7 +517,7 @@ function createSystemMaterial(sysConfig) {
  */
 async function loadChunkGeometry(chunkIdx) {
   const chunk = atlasCatalog.chunks[chunkIdx];
-  const response = await fetch(chunk.gzip || chunk.url);
+  const response = await fetch(`${chunk.gzip || chunk.url}?v=2`);
   const buffer = await decodeModelPayload(response);
 
   const groupsBySystem = new Map();
@@ -552,7 +552,7 @@ async function loadChunkGeometry(chunkIdx) {
 
       const norm = new Int8Array(buffer, part.normals, vCount * 3);
       const dIdx = new Uint16Array(buffer, part.indices, iCount);
-      const idx = new Uint16Array(iCount);
+      const idx = new Uint32Array(iCount);
       let prevIdx = 0;
       for (let i = 0; i < iCount; i++) {
         prevIdx = (prevIdx + dIdx[i]) & 0xffff;
