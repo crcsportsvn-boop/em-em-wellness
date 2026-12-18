@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // Bảng màu y khoa các hệ giải phẫu (Chuẩn xác như Hình 1)
 const SYSTEMS_CONFIG = [
@@ -350,9 +351,12 @@ async function loadBodyParts3DData() {
   }, 2000);
 
   try {
-    const catalogRes = await fetch('/models/atlas.json?v=2');
+    const catalogRes = await fetch('/models/atlas.json?v=3');
     if (!catalogRes.ok) throw new Error('Không thể tải danh mục atlas.json');
     atlasCatalog = await catalogRes.json();
+    if (atlasCatalog.encoding === 'v3-meshopt') {
+      await MeshoptDecoder.ready;
+    }
 
     const partsCount = atlasCatalog.parts.length;
     textureWidth = THREE.MathUtils.ceilPowerOfTwo(partsCount);
@@ -517,18 +521,55 @@ function createSystemMaterial(sysConfig) {
  */
 async function loadChunkGeometry(chunkIdx) {
   const chunk = atlasCatalog.chunks[chunkIdx];
-  const response = await fetch(`${chunk.gzip || chunk.url}?v=2`);
+  const response = await fetch(`${chunk.gzip || chunk.url}?v=3`);
   const buffer = await decodeModelPayload(response);
 
   const groupsBySystem = new Map();
 
+  const isV3 = atlasCatalog.encoding === 'v3-meshopt';
   const isV2 = atlasCatalog.encoding === 'v2-q16';
 
   atlasCatalog.parts.forEach((part, partIdx) => {
     if (part.chunk !== chunkIdx) return;
 
     const geo = new THREE.BufferGeometry();
-    if (isV2) {
+    if (isV3) {
+      const vCount = part.vertexCount;
+      const iCount = part.indexCount;
+      const dstV = new Uint8Array(vCount * 8);
+      MeshoptDecoder.decodeVertexBuffer(
+        dstV,
+        vCount,
+        8,
+        new Uint8Array(buffer, part.posOffset, part.posSize)
+      );
+      const qPos = new Uint16Array(dstV.buffer);
+      const pos = new Float32Array(vCount * 3);
+      const [minB, maxB] = part.bounds;
+      const span0 = maxB[0] - minB[0] || 1;
+      const span1 = maxB[1] - minB[1] || 1;
+      const span2 = maxB[2] - minB[2] || 1;
+      for (let i = 0; i < vCount; i++) {
+        const s = i * 4;
+        const d = i * 3;
+        pos[d] = minB[0] + (qPos[s] / 65535) * span0;
+        pos[d + 1] = minB[1] + (qPos[s + 1] / 65535) * span1;
+        pos[d + 2] = minB[2] + (qPos[s + 2] / 65535) * span2;
+      }
+
+      const dstI = new Uint8Array(iCount * 4);
+      MeshoptDecoder.decodeIndexBuffer(
+        dstI,
+        iCount,
+        4,
+        new Uint8Array(buffer, part.idxOffset, part.idxSize)
+      );
+      const idx = new Uint32Array(dstI.buffer);
+
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      geo.computeVertexNormals();
+    } else if (isV2) {
       const vCount = part.vertexCount;
       const iCount = part.indexCount;
       const qPos = new Uint16Array(buffer, part.positions, vCount * 3);
