@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { findNextEmptyRow } from '../api/_lib/sheets-client.js';
-import { buildEventDescription, isPreviouslySyncedOrphan } from '../api/_lib/sync-engine.js';
+import {
+  buildEventDescription,
+  extractPhoneFromDescription,
+  isPreviouslySyncedOrphan,
+} from '../api/_lib/sync-engine.js';
 
 describe('findNextEmptyRow', () => {
   it('trả về hàng 2 khi sheet trống hoặc chỉ có dòng tiêu đề', () => {
@@ -119,5 +123,25 @@ describe('buildEventDescription', () => {
 
     expect(phoneChanged).not.toBe(initial);
     expect(noteChanged).not.toBe(initial);
+  });
+});
+
+describe('extractPhoneFromDescription', () => {
+  it('trích xuất số điện thoại từ mô tả sự kiện được sao chép', () => {
+    const desc = [
+      'Mã đặt chỗ: EM-20261221-ABCD',
+      'Khách hàng: Minh Nguyễn',
+      'Số điện thoại: 0909245911',
+      'Dịch vụ: Trị Liệu Thân Trên (70 phút)',
+    ].join('\n');
+    expect(extractPhoneFromDescription(desc)).toBe('0909245911');
+  });
+
+  it('trích xuất và chuẩn hóa số điện thoại viết có khoảng trắng hoặc dấu chấm', () => {
+    expect(extractPhoneFromDescription('Khách quen - SĐT: 0909 245 911')).toBe('0909245911');
+  });
+
+  it('trả về chuỗi rỗng khi mô tả không có số điện thoại', () => {
+    expect(extractPhoneFromDescription('Khách đặt trực tiếp tại quầy')).toBe('');
   });
 });

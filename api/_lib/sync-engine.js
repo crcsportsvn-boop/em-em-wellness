@@ -63,6 +63,16 @@ function extractBookingIdFromDescription(desc) {
   return match ? match[1].trim() : null;
 }
 
+export function extractPhoneFromDescription(desc) {
+  const text = String(desc || '');
+  const labeled = text.match(/(?:Số điện thoại|SĐT|SDT|Phone|Tel)\s*[:\-]?\s*([+0-9][0-9.\-\s]{7,16})/i);
+  if (labeled) {
+    return labeled[1].replace(/[\s.-]+/g, '');
+  }
+  const vnMatch = text.match(/(?:^|[^\d])((?:\+84|84|0)[35789][\d.\-\s]{7,11})(?:[^\d]|$)/);
+  return vnMatch ? vnMatch[1].replace(/[\s.-]+/g, '') : '';
+}
+
 /**
  * Returns true only when an unknown Calendar event was genuinely synced before
  * and its Sheet row was hard-deleted (not when it is a user-duplicated copy of
@@ -419,7 +429,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       discountPct,
       finalPrice,
       customerName,
-      '',
+      extractPhoneFromDescription(ev.description),
       'YES',
       String(ev.description || 'Thêm từ Google Calendar').slice(0, 200),
       'confirmed',
