@@ -12,8 +12,9 @@ export default async function handler(req, res) {
   }
 
   try {
+    const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || '';
     if (!isSheetsConfigured()) {
-      return res.status(200).json({ source: 'default', services: [] });
+      return res.status(200).json({ source: 'default', services: [], turnstileSiteKey });
     }
 
     const rows = await readRange('Pricing_Sales!A2:F');
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
 
     // Allow short CDN cache (60s) so price updates from Sheet reflect quickly
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
-    return res.status(200).json({ source: 'google-sheets', services });
+    return res.status(200).json({ source: 'google-sheets', services, turnstileSiteKey });
   } catch (err) {
     console.error('[GET /api/pricing] Error:', err);
     return res.status(500).json({ error: 'Không thể tải bảng giá.' });

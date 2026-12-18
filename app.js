@@ -74,6 +74,9 @@ async function initPricingSync() {
     const res = await fetch('/api/pricing');
     if (!res.ok) return;
     const data = await res.json();
+    if (data?.turnstileSiteKey) {
+      bookingState.turnstileSiteKey = String(data.turnstileSiteKey).trim();
+    }
     if (!data || !Array.isArray(data.services) || data.services.length === 0) return;
 
     data.services.forEach((svc) => {
@@ -516,8 +519,59 @@ let bookingState = {
   customerNote: '',
   healthConfirmed: false,
   currentStep: 1,
-  isSubmitting: false
+  isSubmitting: false,
+  formOpenedAt: 0,
+  turnstileSiteKey: '',
+  turnstileToken: '',
+  turnstileWidgetId: null
 };
+
+let turnstileScriptPromise = null;
+function loadTurnstileScript() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (turnstileScriptPromise) return turnstileScriptPromise;
+  turnstileScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(window.turnstile);
+    script.onerror = () => reject(new Error('Failed to load Turnstile'));
+    document.head.appendChild(script);
+  });
+  return turnstileScriptPromise;
+}
+
+async function renderTurnstileWidget() {
+  const siteKey = bookingState.turnstileSiteKey;
+  const container = document.getElementById('turnstileContainer');
+  if (!siteKey || !container) return;
+
+  try {
+    const turnstile = await loadTurnstileScript();
+    if (!turnstile) return;
+    bookingState.turnstileToken = '';
+    if (bookingState.turnstileWidgetId !== null) {
+      turnstile.reset(bookingState.turnstileWidgetId);
+      return;
+    }
+    bookingState.turnstileWidgetId = turnstile.render(container, {
+      sitekey: siteKey,
+      theme: 'light',
+      callback: (token) => {
+        bookingState.turnstileToken = token || '';
+      },
+      'expired-callback': () => {
+        bookingState.turnstileToken = '';
+      },
+      'error-callback': () => {
+        bookingState.turnstileToken = '';
+      }
+    });
+  } catch {
+    // Non-blocking if Turnstile script is unreachable
+  }
+}
 
 function initBookingWindow() {
   generateDateList();
@@ -563,6 +617,11 @@ function initHealthCheckbox() {
 function openBookingWindow(serviceName, duration, serviceKey) {
   const modal = document.getElementById('bookingWindowModal');
   if (!modal) return;
+
+  bookingState.formOpenedAt = Date.now();
+  const hpInput = document.getElementById('bookingWebsiteHp');
+  if (hpInput) hpInput.value = '';
+  renderTurnstileWidget();
 
   generateDateList();
 
@@ -937,6 +996,7 @@ async function submitBookingToBackend() {
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
   try {
+    const hpInput = document.getElementById('bookingWebsiteHp');
     const res = await fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -948,12 +1008,19 @@ async function submitBookingToBackend() {
         customerName: bookingState.customerName,
         customerPhone: bookingState.customerPhone,
         note: bookingState.customerNote,
-        healthConfirmed: bookingState.healthConfirmed
+        healthConfirmed: bookingState.healthConfirmed,
+        website: hpInput ? hpInput.value : '',
+        formOpenedAt: bookingState.formOpenedAt,
+        turnstileToken: bookingState.turnstileToken
       })
     });
 
-    if (res.status === 409 || res.status === 400 || res.status === 429 || res.status >= 500) {
+    if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
+      if (bookingState.turnstileWidgetId !== null && window.turnstile) {
+        window.turnstile.reset(bookingState.turnstileWidgetId);
+        bookingState.turnstileToken = '';
+      }
       if (submitErr) {
         submitErr.textContent =
           errData.error ||

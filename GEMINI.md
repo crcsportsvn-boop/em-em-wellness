@@ -18,19 +18,40 @@ Mọi sửa đổi, tái thiết kế (redesign), refactor hoặc bổ sung tín
 7. **Phạm vi nghiệp vụ**: Không thêm tính năng thanh toán, đặt cọc hay quản lý tài chính; dừng ở bước cấp mã đặt chỗ.
 
 ## Google Sheets Apps Script hiện hữu
-Script đang gắn trực tiếp trên file Google Sheets của dự án (chỉ cập nhật ô ngày hôm nay trên tab `Dashboard` và gọi endpoint đồng bộ của Vercel, không tự ghi dòng vào tab `Bookings`):
+Script đang gắn trực tiếp trên file Google Sheets của dự án (cập nhật ô ngày hôm nay trên tab `Dashboard`, gọi endpoint đồng bộ của Vercel, và tự làm mới bộ lọc từng cột trên tab `Bookings` cho cột B `>=TODAY()` và cột N ẩn `cancelled`):
 
 ```javascript
+function refreshBookingsFilter() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Bookings');
+  if (!sheet) return;
+  const filter = sheet.getFilter();
+  if (!filter) return;
+
+  // Cột B (cột 2): chỉ hiện ngày từ hôm nay trở đi
+  const dateCriteria = SpreadsheetApp.newFilterCriteria()
+    .whenFormulaSatisfied('=B2>=TODAY()')
+    .build();
+  filter.setColumnFilterCriteria(2, dateCriteria);
+
+  // Cột N (cột 14): ẩn các dòng đã hủy
+  const statusCriteria = SpreadsheetApp.newFilterCriteria()
+    .setHiddenValues(['cancelled'])
+    .build();
+  filter.setColumnFilterCriteria(14, statusCriteria);
+}
+
 function onOpen() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Dashboard');
   if (sheet) {
     sheet.getRange('B5').setFormula('=TODAY()');
   }
+  refreshBookingsFilter();
 }
 
 function autoSyncEmEm() {
   UrlFetchApp.fetch('https://em-em-wellness.vercel.app/api/sync', {
     muteHttpExceptions: true,
   });
+  refreshBookingsFilter();
 }
 ```

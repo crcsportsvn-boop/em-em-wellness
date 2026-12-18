@@ -6,6 +6,7 @@
  * - Lightweight per-instance IP rate limiter
  */
 
+import crypto from 'node:crypto';
 import { isValidCalendarDate } from '../../lib/booking-slots.js';
 
 const ALLOWED_ORIGINS = new Set([
@@ -27,7 +28,7 @@ export function applySecurityHeaders(req, res) {
     res.setHeader('Vary', 'Origin');
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Sync-Secret');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Cache-Control', 'no-store');
@@ -88,9 +89,49 @@ export function parseSheetNumber(value) {
   return Number.isFinite(num) ? num : 0;
 }
 
+export function isSyncAuthorized(req) {
+  const expected = process.env.SYNC_SECRET;
+  if (!expected) return true;
+
+  const provided = String(req.headers?.['x-sync-secret'] || req.query?.secret || '');
+  const a = Buffer.from(provided);
+  const b = Buffer.from(String(expected));
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+export async function verifyTurnstileToken(token, ip) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return { ok: true, skipped: true };
+  if (!token || typeof token !== 'string') return { ok: false };
+
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip && ip !== 'unknown') body.set('remoteip', ip);
+
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  if (!res.ok) return { ok: false };
+  const data = await res.json();
+  return { ok: Boolean(data?.success) };
+}
+
 export function validateBookingPayload(body) {
   if (!body || typeof body !== 'object') {
     return { valid: false, error: 'Invalid request body' };
+  }
+
+  if (String(body.website || '').trim() !== '') {
+    return { valid: false, error: 'Yêu cầu đặt lịch không hợp lệ.' };
+  }
+  if (
+    typeof body.formOpenedAt === 'number' &&
+    Number.isFinite(body.formOpenedAt) &&
+    Date.now() - body.formOpenedAt < 1500
+  ) {
+    return { valid: false, error: 'Bạn thao tác quá nhanh. Vui lòng kiểm tra lại thông tin và thử lại.' };
   }
 
   const date = String(body.date || '').trim();

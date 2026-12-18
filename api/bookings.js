@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
 import { isValidCalendarDate, validateSlotSelection } from '../lib/booking-slots.js';
-import { applySecurityHeaders, checkRateLimit, parseSheetNumber, validateBookingPayload } from './_lib/security.js';
+import {
+  applySecurityHeaders,
+  checkRateLimit,
+  parseSheetNumber,
+  validateBookingPayload,
+  verifyTurnstileToken,
+} from './_lib/security.js';
 import { appendRow, createCalendarEvent, isCalendarConfigured, isSheetsConfigured, readRange } from './_lib/sheets-client.js';
 import { syncTwoWay } from './_lib/sync-engine.js';
 
@@ -43,6 +49,15 @@ export default async function handler(req, res) {
   const parsed = validateBookingPayload(rawBody);
   if (!parsed.valid) {
     return res.status(400).json({ error: parsed.error });
+  }
+
+  const clientIp =
+    (req.headers?.['x-forwarded-for'] || '').split(',')[0].trim() ||
+    req.socket?.remoteAddress ||
+    'unknown';
+  const turnstile = await verifyTurnstileToken(rawBody?.turnstileToken, clientIp);
+  if (!turnstile.ok) {
+    return res.status(403).json({ error: 'Xác minh chống bot thất bại. Vui lòng thử lại.' });
   }
 
   const { date, timeSlot, service, customerName, customerPhone, note, healthConfirmed } = parsed.data;

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { parseSheetNumber, sanitizeSheetCell, validateBookingPayload } from '../api/_lib/security.js';
+import { describe, it, expect, afterEach } from 'vitest';
+import { isSyncAuthorized, parseSheetNumber, sanitizeSheetCell, validateBookingPayload } from '../api/_lib/security.js';
 import { isValidCalendarDate } from '../lib/booking-slots.js';
 
 describe('API Security & Validation', () => {
@@ -85,5 +85,42 @@ describe('API Security & Validation', () => {
     expect(parseSheetNumber('10%')).toBe(10);
     expect(parseSheetNumber('0')).toBe(0);
     expect(parseSheetNumber('')).toBe(0);
+  });
+
+  describe('anti-bot & sync auth', () => {
+    const originalSyncSecret = process.env.SYNC_SECRET;
+
+    afterEach(() => {
+      if (originalSyncSecret === undefined) {
+        delete process.env.SYNC_SECRET;
+      } else {
+        process.env.SYNC_SECRET = originalSyncSecret;
+      }
+    });
+
+    it('validateBookingPayload chặn bot điền honeypot hoặc gửi quá nhanh (<1.5s)', () => {
+      const base = {
+        date: '2026-12-20',
+        timeSlot: '09:00 - 10:30',
+        service: 'Trị Liệu Thân Trên',
+        customerName: 'Minh Nguyễn',
+        customerPhone: '0909245911',
+        healthConfirmed: true,
+      };
+      expect(validateBookingPayload({ ...base, website: 'https://spam.bot' }).valid).toBe(false);
+      expect(validateBookingPayload({ ...base, formOpenedAt: Date.now() - 200 }).valid).toBe(false);
+      expect(validateBookingPayload({ ...base, formOpenedAt: Date.now() - 5000 }).valid).toBe(true);
+    });
+
+    it('isSyncAuthorized cho phép khi chưa đặt SYNC_SECRET và kiểm tra đúng secret khi đã đặt', () => {
+      delete process.env.SYNC_SECRET;
+      expect(isSyncAuthorized({ headers: {}, query: {} })).toBe(true);
+
+      process.env.SYNC_SECRET = 'super-secret-123';
+      expect(isSyncAuthorized({ headers: {}, query: {} })).toBe(false);
+      expect(isSyncAuthorized({ headers: { 'x-sync-secret': 'wrong' }, query: {} })).toBe(false);
+      expect(isSyncAuthorized({ headers: { 'x-sync-secret': 'super-secret-123' }, query: {} })).toBe(true);
+      expect(isSyncAuthorized({ headers: {}, query: { secret: 'super-secret-123' } })).toBe(true);
+    });
   });
 });

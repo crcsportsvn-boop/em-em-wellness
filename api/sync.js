@@ -1,4 +1,4 @@
-import { applySecurityHeaders } from './_lib/security.js';
+import { applySecurityHeaders, isSyncAuthorized } from './_lib/security.js';
 import { syncTwoWay } from './_lib/sync-engine.js';
 
 export default async function handler(req, res) {
@@ -9,6 +9,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'GET' && req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+  if (!isSyncAuthorized(req)) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
