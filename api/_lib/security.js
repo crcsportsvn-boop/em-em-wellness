@@ -10,6 +10,8 @@ import crypto from 'node:crypto';
 import { isValidCalendarDate } from '../../lib/booking-slots.js';
 
 const ALLOWED_ORIGINS = new Set([
+  'https://emem.vn',
+  'https://www.emem.vn',
   'https://em-em-wellness.vercel.app',
   'https://ememwellness.com',
   'https://www.ememwellness.com',
