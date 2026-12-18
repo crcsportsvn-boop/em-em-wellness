@@ -306,6 +306,7 @@ export async function markCalendarEventSynced(eventId) {
       extendedProperties: {
         private: {
           ememSynced: '1',
+          ememEventId: eventId,
         },
       },
     }),
@@ -339,6 +340,7 @@ export async function updateCalendarEvent(eventId, { summary, description, date,
       extendedProperties: {
         private: {
           ememSynced: '1',
+          ememEventId: eventId,
         },
       },
     }),

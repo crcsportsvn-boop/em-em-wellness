@@ -63,6 +63,27 @@ function extractBookingIdFromDescription(desc) {
   return match ? match[1].trim() : null;
 }
 
+/**
+ * Returns true only when an unknown Calendar event was genuinely synced before
+ * and its Sheet row was hard-deleted (not when it is a user-duplicated copy of
+ * an existing event).
+ */
+export function isPreviouslySyncedOrphan({ evId, ev, descBookingId, knownBookingIds }) {
+  const syncedEventId = ev?.extendedProperties?.private?.ememEventId;
+  const isDuplicatedFromAnotherEvent =
+    Boolean(syncedEventId && syncedEventId !== evId) ||
+    Boolean(descBookingId && knownBookingIds?.has(descBookingId));
+
+  if (isDuplicatedFromAnotherEvent) {
+    return false;
+  }
+
+  const createdByBot = String(ev?.creator?.email || '')
+    .toLowerCase()
+    .includes('gserviceaccount.com');
+  return ev?.extendedProperties?.private?.ememSynced === '1' || createdByBot;
+}
+
 function parseSummaryParts(summary) {
   const clean = String(summary || '')
     .replace(/^\[êm êm\]\s*/i, '')
@@ -335,11 +356,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     if (knownEventIds.has(evId)) continue;
 
     const descBookingId = extractBookingIdFromDescription(ev.description);
-    const createdByBot = String(ev.creator?.email || '').toLowerCase().includes('gserviceaccount.com');
-    const wasPreviouslySynced = ev.extendedProperties?.private?.ememSynced === '1' || createdByBot;
-
-    if (wasPreviouslySynced) {
-      if (createdByBot && descBookingId && knownBookingIds.has(descBookingId)) continue;
+    if (isPreviouslySyncedOrphan({ evId, ev, descBookingId, knownBookingIds })) {
       // Event was previously synced to Sheet, and its row was hard-deleted on Sheet -> delete from Calendar.
       await deleteCalendarEvent(evId);
       summary.deletedOnCalendar += 1;

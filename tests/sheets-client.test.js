@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findNextEmptyRow } from '../api/_lib/sheets-client.js';
+import { isPreviouslySyncedOrphan } from '../api/_lib/sync-engine.js';
 
 describe('findNextEmptyRow', () => {
   it('trả về hàng 2 khi sheet trống hoặc chỉ có dòng tiêu đề', () => {
@@ -43,5 +44,46 @@ describe('findNextEmptyRow', () => {
       ['EM-OLD', '2026-12-01', '14:00'],
     ];
     expect(findNextEmptyRow(rows)).toBe(10);
+  });
+});
+
+describe('isPreviouslySyncedOrphan', () => {
+  it('trả về false khi sự kiện được nhân bản từ sự kiện có Mã đặt chỗ còn trên Sheet', () => {
+    const result = isPreviouslySyncedOrphan({
+      evId: 'new-copy-id',
+      ev: {
+        extendedProperties: { private: { ememSynced: '1' } },
+        creator: { email: 'user@gmail.com' },
+      },
+      descBookingId: 'EM-20261221-ABCD',
+      knownBookingIds: new Set(['EM-20261221-ABCD']),
+    });
+    expect(result).toBe(false);
+  });
+
+  it('trả về false khi sự kiện được nhân bản mang ememEventId của sự kiện gốc', () => {
+    const result = isPreviouslySyncedOrphan({
+      evId: 'new-copy-id',
+      ev: {
+        extendedProperties: { private: { ememSynced: '1', ememEventId: 'original-id' } },
+        creator: { email: 'user@gmail.com' },
+      },
+      descBookingId: null,
+      knownBookingIds: new Set(),
+    });
+    expect(result).toBe(false);
+  });
+
+  it('trả về true khi sự kiện đã đồng bộ trước đó bị xóa dòng khỏi Sheet', () => {
+    const result = isPreviouslySyncedOrphan({
+      evId: 'original-id',
+      ev: {
+        extendedProperties: { private: { ememSynced: '1', ememEventId: 'original-id' } },
+        creator: { email: 'user@gmail.com' },
+      },
+      descBookingId: 'EM-DELETED',
+      knownBookingIds: new Set(['EM-OTHER']),
+    });
+    expect(result).toBe(true);
   });
 });
