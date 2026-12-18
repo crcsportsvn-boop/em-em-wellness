@@ -1542,6 +1542,28 @@ a {
   color: rgba(255, 255, 255, 0.6);
 }
 
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.footer-link {
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color var(--transition-fast);
+}
+
+.footer-link:hover,
+.footer-link.active {
+  color: #FFFFFF;
+}
+
 .floating-contacts {
   position: fixed;
   bottom: 2rem;
@@ -2443,5 +2465,508 @@ a {
 
   .gallery-next {
     right: 4px;
+  }
+}
+
+/* ==========================================================================
+   EDITORIAL PAGES: FAQ & CẨM NANG (WELLNESS GUIDE)
+   ========================================================================== */
+.editorial-header {
+  background: rgba(45, 31, 26, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.editorial-main {
+  padding-top: 5.5rem;
+  min-height: 75vh;
+  background-color: var(--color-bg);
+}
+
+.editorial-container-narrow {
+  max-width: 780px;
+}
+
+.editorial-container-medium {
+  max-width: 960px;
+}
+
+.editorial-hero {
+  padding: 2.75rem 0 2.25rem;
+  background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 100%);
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.editorial-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--color-text-light);
+  margin-bottom: 1.25rem;
+}
+
+.editorial-breadcrumb a {
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.editorial-breadcrumb a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.breadcrumb-current {
+  color: var(--color-text-dark);
+  font-weight: 500;
+}
+
+.editorial-title {
+  color: var(--color-primary-dark);
+  margin-top: 0.35rem;
+  margin-bottom: 0.85rem;
+  text-wrap: balance;
+}
+
+.editorial-subtitle {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 640px;
+}
+
+.editorial-content-section {
+  padding: 3rem 0 4.5rem;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.faq-item {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  overflow: hidden;
+}
+
+.faq-item[open] {
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-md);
+}
+
+.faq-question {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 1.4rem;
+  min-height: 56px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--color-text-dark);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-q-index {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  min-width: 1.6rem;
+}
+
+.faq-q-text {
+  flex: 1;
+}
+
+.faq-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  padding: 0 1.4rem 1.35rem 4rem;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.faq-answer p {
+  margin: 0;
+}
+
+/* Guide Card Grid */
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.guide-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+.guide-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-light);
+}
+
+.guide-card-img-link {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: var(--color-bg-alt);
+}
+
+.guide-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.guide-card:hover .guide-card-img {
+  transform: scale(1.03);
+}
+
+.guide-card-body {
+  padding: 1.35rem 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.guide-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.guide-category-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary-dark);
+  font-size: 0.74rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.guide-read-time {
+  font-size: 0.76rem;
+  color: var(--color-text-light);
+  white-space: nowrap;
+}
+
+.guide-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-primary-dark);
+  margin-bottom: 0.65rem;
+  text-wrap: balance;
+}
+
+.guide-card-title a:hover {
+  color: var(--color-primary);
+}
+
+.guide-card-excerpt {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 1.15rem;
+  flex: 1;
+}
+
+.guide-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: auto;
+  transition: color var(--transition-fast);
+}
+
+.guide-card-link:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Article Detail Page */
+.article-header {
+  padding: 2.5rem 0 0;
+  background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 72%);
+}
+
+.article-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.article-title {
+  color: var(--color-primary-dark);
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+.article-lead {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--color-text-muted);
+  margin-bottom: 2rem;
+}
+
+.article-hero-figure {
+  margin: 0 0 2.5rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-card-border);
+  background-color: var(--color-bg-alt);
+}
+
+.article-hero-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.article-body {
+  color: var(--color-text-dark);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.article-section + .article-section {
+  margin-top: 2.25rem;
+}
+
+.article-section h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-primary-dark);
+  margin-bottom: 0.85rem;
+  text-wrap: balance;
+}
+
+.article-section p + p {
+  margin-top: 0.95rem;
+}
+
+.article-medical-note {
+  margin-top: 2.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--color-primary-subtle);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+.article-service-cta {
+  margin-top: 2rem;
+  padding: 1.5rem 1.75rem;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.article-service-label {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-light);
+  margin-bottom: 0.25rem;
+}
+
+.article-service-name {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.article-service-cta-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.article-back-row {
+  margin: 2rem 0 3.5rem;
+}
+
+.article-back-link {
+  font-size: 0.9rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.article-back-link:hover {
+  color: var(--color-primary-dark);
+}
+
+.related-articles-section {
+  padding: 3.25rem 0 4.5rem;
+  background-color: var(--color-bg-alt);
+  border-top: 1px solid var(--color-card-border);
+}
+
+.related-heading {
+  color: var(--color-primary-dark);
+  margin-bottom: 1.75rem;
+}
+
+.guide-card-compact .guide-card-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Shared Editorial CTA Box */
+.editorial-cta-box {
+  margin-top: 3rem;
+  padding: 2rem 2.25rem;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.editorial-cta-box h2 {
+  color: var(--color-primary-dark);
+  margin-bottom: 0.5rem;
+}
+
+.editorial-cta-box p {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  max-width: 560px;
+  margin: 0 auto 1.35rem;
+}
+
+.editorial-cta-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.editorial-cross-link {
+  display: inline-block;
+  margin-top: 1.15rem;
+  font-size: 0.88rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editorial-cross-link:hover {
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 960px) {
+  .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .editorial-main {
+    padding-top: 4.75rem;
+  }
+
+  .editorial-hero {
+    padding: 2rem 0 1.75rem;
+  }
+
+  .editorial-content-section {
+    padding: 2rem 0 3.25rem;
+  }
+
+  .faq-question {
+    padding: 1.05rem 1.1rem;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .faq-answer {
+    padding: 0 1.1rem 1.2rem 1.1rem;
+    font-size: 0.92rem;
+  }
+
+  .guide-grid {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .article-service-cta {
+    padding: 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .editorial-cta-box {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
 }

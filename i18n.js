@@ -91,6 +91,8 @@ export const translations = {
     // Footer (Slide 8)
     footerDesc: "Góc nhỏ êm êm – không gian xoa bóp, bấm huyệt thư giãn và chăm sóc cơ thể. Nơi cơ thể bạn được lắng nghe, nâng niu và giải tỏa những cơn đau&nbsp;mỏi.",
     footerCopy: "© 2026 êm êm. Bảo lưu mọi quyền.",
+    footerFaqLink: "FAQ",
+    footerGuideLink: "Cẩm nang",
 
     // Floating Tooltips
     langBtnTitle: "Switch Language / Chuyển sang Tiếng Anh",
@@ -257,6 +259,8 @@ export const translations = {
     // Footer (Slide 8)
     footerDesc: "êm êm — a quiet space for relaxing massage, acupressure, and body care. Where your body is listened to, nurtured, and relieved of&nbsp;aches.",
     footerCopy: "© 2026 êm êm. All rights reserved.",
+    footerFaqLink: "FAQ",
+    footerGuideLink: "Guide",
 
     // Floating Tooltips
     langBtnTitle: "Chuyển sang Tiếng Việt / Switch to Vietnamese",

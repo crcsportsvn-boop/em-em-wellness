@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSpaceGallery();
   initBookingWindow();
   initAnatomyModals();
+  initBookingQueryTrigger();
   preloadAtlasInBackground();
 });
 
@@ -597,6 +598,24 @@ function initBookingWindow() {
       if (e.target === bookingModal) closeBookingWindow();
     });
   }
+}
+
+function initBookingQueryTrigger() {
+  const params = new URLSearchParams(window.location.search);
+  const bookParam = params.get('book');
+  if (!bookParam) return;
+
+  const validKeys = new Set(['upper', 'lower', 'full', 'quick']);
+  if (validKeys.has(bookParam)) {
+    openBookingWindow(null, null, bookParam);
+  } else {
+    openBookingWindow();
+  }
+
+  params.delete('book');
+  const cleanSearch = params.toString();
+  const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+  window.history.replaceState({}, '', cleanUrl);
 }
 
 function initHealthCheckbox() {

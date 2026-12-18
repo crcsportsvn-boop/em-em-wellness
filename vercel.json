@@ -3,6 +3,11 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "framework": "vite",
+  "redirects": [
+    { "source": "/faq", "destination": "/faq/", "permanent": true },
+    { "source": "/cam-nang", "destination": "/cam-nang/", "permanent": true },
+    { "source": "/cam-nang/:slug((?!.*\\.[a-zA-Z0-9]+$)[^/]+)", "destination": "/cam-nang/:slug/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
@@ -21,6 +26,12 @@
     },
     {
       "source": "/(models|assets|picture|gallery)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/cam-nang/(.*\\.jpg)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]

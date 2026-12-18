@@ -5,10 +5,11 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "generate:editorial": "node scripts/generate-editorial-pages.mjs",
+    "build": "node scripts/generate-editorial-pages.mjs && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "verify": "vitest run && vite build"
+    "verify": "node scripts/generate-editorial-pages.mjs && vitest run && vite build"
   },
   "keywords": [],
   "author": "",
