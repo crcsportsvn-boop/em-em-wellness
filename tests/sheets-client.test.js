@@ -86,4 +86,17 @@ describe('isPreviouslySyncedOrphan', () => {
     });
     expect(result).toBe(true);
   });
+
+  it('trả về true khi sự kiện bản sao đã từng sync (ememEventId === evId) bị xóa dòng khỏi Sheet dù mô tả vẫn chứa Mã đặt chỗ của sự kiện gốc', () => {
+    const result = isPreviouslySyncedOrphan({
+      evId: 'tuesday-copy-id',
+      ev: {
+        extendedProperties: { private: { ememSynced: '1', ememEventId: 'tuesday-copy-id' } },
+        creator: { email: 'user@gmail.com' },
+      },
+      descBookingId: 'EM-MONDAY',
+      knownBookingIds: new Set(['EM-MONDAY']),
+    });
+    expect(result).toBe(true);
+  });
 });

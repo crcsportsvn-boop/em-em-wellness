@@ -70,11 +70,11 @@ function extractBookingIdFromDescription(desc) {
  */
 export function isPreviouslySyncedOrphan({ evId, ev, descBookingId, knownBookingIds }) {
   const syncedEventId = ev?.extendedProperties?.private?.ememEventId;
-  const isDuplicatedFromAnotherEvent =
-    Boolean(syncedEventId && syncedEventId !== evId) ||
-    Boolean(descBookingId && knownBookingIds?.has(descBookingId));
+  if (syncedEventId) {
+    return syncedEventId === evId;
+  }
 
-  if (isDuplicatedFromAnotherEvent) {
+  if (descBookingId && knownBookingIds?.has(descBookingId)) {
     return false;
   }
 
