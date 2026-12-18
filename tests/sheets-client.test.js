@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { findNextEmptyRow } from '../api/_lib/sheets-client.js';
-import { isPreviouslySyncedOrphan } from '../api/_lib/sync-engine.js';
+import { buildEventDescription, isPreviouslySyncedOrphan } from '../api/_lib/sync-engine.js';
 
 describe('findNextEmptyRow', () => {
   it('trả về hàng 2 khi sheet trống hoặc chỉ có dòng tiêu đề', () => {
@@ -98,5 +98,26 @@ describe('isPreviouslySyncedOrphan', () => {
       knownBookingIds: new Set(['EM-MONDAY']),
     });
     expect(result).toBe(true);
+  });
+});
+
+describe('buildEventDescription', () => {
+  it('thay đổi mô tả khi sửa số điện thoại hoặc ghi chú trên Sheet', () => {
+    const base = {
+      bookingId: 'EM-20261221-ABCD',
+      customerName: 'Minh Nguyễn',
+      customerPhone: '0909000111',
+      service: 'Trị Liệu Thân Trên',
+      duration: '70 phút',
+      finalPrice: 450000,
+      healthConfirmed: 'YES',
+      note: 'Không đau vai',
+    };
+    const initial = buildEventDescription(base);
+    const phoneChanged = buildEventDescription({ ...base, customerPhone: '0909000222' });
+    const noteChanged = buildEventDescription({ ...base, note: 'Đau nhẹ vùng cổ' });
+
+    expect(phoneChanged).not.toBe(initial);
+    expect(noteChanged).not.toBe(initial);
   });
 });

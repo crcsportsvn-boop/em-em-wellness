@@ -101,6 +101,31 @@ function parseSummaryParts(summary) {
   };
 }
 
+export function buildEventDescription({
+  bookingId,
+  customerName,
+  customerPhone,
+  service,
+  duration,
+  finalPrice,
+  healthConfirmed,
+  note,
+}) {
+  return [
+    bookingId ? `Mã đặt chỗ: ${bookingId}` : null,
+    `Khách hàng: ${customerName}`,
+    customerPhone ? `Số điện thoại: ${customerPhone}` : null,
+    `Dịch vụ: ${service}${duration ? ` (${duration})` : ''}`,
+    finalPrice > 0 ? `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ` : null,
+    healthConfirmed
+      ? `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed}`
+      : null,
+    note ? `Ghi chú: ${note}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export async function syncTwoWay({ dateStr = null } = {}) {
   const summary = {
     synced: false,
@@ -117,20 +142,18 @@ export async function syncTwoWay({ dateStr = null } = {}) {
   }
 
   let windowStart;
-  let windowEnd;
+  let windowEnd = null;
   if (dateStr && isValidCalendarDate(dateStr)) {
     windowStart = dateStr;
     windowEnd = dateStr;
   } else {
     const nowVn = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const startLocal = new Date(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate());
-    const endLocal = new Date(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() + 14);
     windowStart = formatDateYYYYMMDD(startLocal);
-    windowEnd = formatDateYYYYMMDD(endLocal);
   }
 
   const timeMin = `${windowStart}T00:00:00+07:00`;
-  const timeMax = `${windowEnd}T23:59:59+07:00`;
+  const timeMax = windowEnd ? `${windowEnd}T23:59:59+07:00` : undefined;
 
   const [rows, pricingRows, calendarEvents] = await Promise.all([
     readRange('Bookings!A2:P'),
@@ -182,7 +205,9 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     const status = String(row[13] || 'confirmed').trim().toLowerCase();
     const calEventId = String(row[15] || '').trim();
 
-    const inWindow = Boolean(rowDate && rowDate >= windowStart && rowDate <= windowEnd);
+    const inWindow = Boolean(
+      rowDate && rowDate >= windowStart && (!windowEnd || rowDate <= windowEnd)
+    );
 
     // 1a. Sheet cancelled -> delete from Calendar
     if ((status === 'cancelled' || status === 'canceled') && calEventId && calEventId !== 'DELETED') {
@@ -242,17 +267,16 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
       const ev = await createCalendarEvent({
         summary: `${service} - ${customerName}`,
-        description: [
-          bookingId ? `Mã đặt chỗ: ${bookingId}` : null,
-          `Khách hàng: ${customerName}`,
-          customerPhone ? `Số điện thoại: ${customerPhone}` : null,
-          `Dịch vụ: ${service}${duration ? ` (${duration})` : ''}`,
-          finalPrice > 0 ? `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ` : null,
-          healthConfirmed ? `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed}` : null,
-          note ? `Ghi chú: ${note}` : null,
-        ]
-          .filter(Boolean)
-          .join('\n'),
+        description: buildEventDescription({
+          bookingId,
+          customerName,
+          customerPhone,
+          service,
+          duration,
+          finalPrice,
+          healthConfirmed,
+          note,
+        }),
         date: rowDate,
         startMinutes: startMins,
         endMinutes: startMins + durationMins,
@@ -276,12 +300,26 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       const evMins = getVnMinutes(ev.start?.dateTime);
       const expectedSummary = `${service} - ${customerName}`;
       const currentSummary = String(ev.summary || '').trim();
+      const expectedDescription = buildEventDescription({
+        bookingId,
+        customerName,
+        customerPhone,
+        service,
+        duration,
+        finalPrice,
+        healthConfirmed,
+        note,
+      });
+      const currentDescription = String(ev.description || '').trim();
 
       const hasDiff =
         !Number.isNaN(startMins) &&
         evDate &&
         !Number.isNaN(evMins) &&
-        (rowDate !== evDate || startMins !== evMins || expectedSummary !== currentSummary);
+        (rowDate !== evDate ||
+          startMins !== evMins ||
+          expectedSummary !== currentSummary ||
+          expectedDescription !== currentDescription);
 
       if (hasDiff) {
         const evUpdatedMs = Date.parse(ev.updated || '');
@@ -325,19 +363,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
           const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
           const updatedEv = await updateCalendarEvent(calEventId, {
             summary: expectedSummary,
-            description: [
-              bookingId ? `Mã đặt chỗ: ${bookingId}` : null,
-              `Khách hàng: ${customerName}`,
-              customerPhone ? `Số điện thoại: ${customerPhone}` : null,
-              `Dịch vụ: ${service}${duration ? ` (${duration})` : ''}`,
-              finalPrice > 0 ? `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ` : null,
-              healthConfirmed
-                ? `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed}`
-                : null,
-              note ? `Ghi chú: ${note}` : null,
-            ]
-              .filter(Boolean)
-              .join('\n'),
+            description: expectedDescription,
             date: rowDate,
             startMinutes: startMins,
             endMinutes: startMins + durationMins,
