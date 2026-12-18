@@ -130,7 +130,36 @@ export async function readRange(range) {
   return data.values || [];
 }
 
+/**
+ * Returns the 1-based row index of the next empty row after the last row
+ * containing at least one non-empty cell, never below row 2 (preserves header).
+ */
+export function findNextEmptyRow(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return 2;
+
+  let lastNonEmptyRow = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (Array.isArray(row) && row.some((cell) => String(cell ?? '').trim() !== '')) {
+      lastNonEmptyRow = i + 1;
+    }
+  }
+  return Math.max(lastNonEmptyRow + 1, 2);
+}
+
 export async function appendRow(range, rowValues) {
+  const match = String(range || '').match(/^([^!]+)!([A-Z]+):([A-Z]+)$/i);
+  if (match) {
+    const [, sheetName, startCol, endCol] = match;
+    const probeRange =
+      startCol.toUpperCase() === 'A'
+        ? `${sheetName}!A:C`
+        : `${sheetName}!${startCol}:${startCol}`;
+    const existingRows = await readRange(probeRange);
+    const nextRow = findNextEmptyRow(existingRows);
+    return updateRange(`${sheetName}!${startCol}${nextRow}:${endCol}${nextRow}`, [rowValues]);
+  }
+
   const token = await getAccessToken();
   const sheetId = getSheetId();
   const url = `${SHEETS_BASE}/${sheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;

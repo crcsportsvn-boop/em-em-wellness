@@ -16,3 +16,21 @@ Mọi sửa đổi, tái thiết kế (redesign), refactor hoặc bổ sung tín
    - Lazy-load 3D model theo tương tác người dùng (`pointerenter`), không tải 34MB lúc tải trang.
    - Giới hạn `pixelRatio <= 1.75`.
 7. **Phạm vi nghiệp vụ**: Không thêm tính năng thanh toán, đặt cọc hay quản lý tài chính; dừng ở bước cấp mã đặt chỗ.
+
+## Google Sheets Apps Script hiện hữu
+Script đang gắn trực tiếp trên file Google Sheets của dự án (chỉ cập nhật ô ngày hôm nay trên tab `Dashboard` và gọi endpoint đồng bộ của Vercel, không tự ghi dòng vào tab `Bookings`):
+
+```javascript
+function onOpen() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Dashboard');
+  if (sheet) {
+    sheet.getRange('B5').setFormula('=TODAY()');
+  }
+}
+
+function autoSyncEmEm() {
+  UrlFetchApp.fetch('https://em-em-wellness.vercel.app/api/sync', {
+    muteHttpExceptions: true,
+  });
+}
+```
