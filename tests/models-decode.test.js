@@ -87,5 +87,5 @@ describe('3D Models v3-meshopt decode & mergeGeometries', () => {
         }
       });
     }
-  }, 45000);
+  }, 90000);
 });

@@ -640,7 +640,6 @@ function openBookingWindow(serviceName, duration, serviceKey) {
   bookingState.formOpenedAt = Date.now();
   const hpInput = document.getElementById('bookingWebsiteHp');
   if (hpInput) hpInput.value = '';
-  renderTurnstileWidget();
 
   generateDateList();
 
@@ -1011,6 +1010,20 @@ async function submitBookingToBackend() {
   }
   if (submitErr) submitErr.style.display = 'none';
 
+  if (bookingState.turnstileSiteKey && !bookingState.turnstileToken) {
+    renderTurnstileWidget();
+    if (submitErr) {
+      submitErr.textContent = 'Đang xác minh chống bot, vui lòng đợi 1–2 giây rồi bấm Xác nhận lại.';
+      submitErr.style.display = 'block';
+    }
+    bookingState.isSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText || t('confirmBookingBtn');
+    }
+    return false;
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
@@ -1036,13 +1049,17 @@ async function submitBookingToBackend() {
 
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
+      const errMsg =
+        typeof errData.error === 'string'
+          ? errData.error
+          : errData.error?.message || errData.message || '';
       if (bookingState.turnstileWidgetId !== null && window.turnstile) {
         window.turnstile.reset(bookingState.turnstileWidgetId);
         bookingState.turnstileToken = '';
       }
       if (submitErr) {
         submitErr.textContent =
-          errData.error ||
+          errMsg ||
           (res.status >= 500
             ? 'Lỗi hệ thống khi ghi nhận lịch hẹn. Vui lòng liên hệ Hotline/Zalo 0906 247 541.'
             : 'Khung giờ không còn khả dụng. Vui lòng chọn khung giờ khác.');
@@ -1056,9 +1073,13 @@ async function submitBookingToBackend() {
 
     if (!res.ok && res.status !== 404) {
       const errData = await res.json().catch(() => ({}));
+      const errMsg =
+        typeof errData.error === 'string'
+          ? errData.error
+          : errData.error?.message || errData.message || '';
       if (submitErr) {
         submitErr.textContent =
-          errData.error || 'Không thể ghi nhận lịch hẹn. Vui lòng thử lại hoặc liên hệ 0906 247 541.';
+          errMsg || 'Không thể ghi nhận lịch hẹn. Vui lòng thử lại hoặc liên hệ 0906 247 541.';
         submitErr.style.display = 'block';
       }
       return false;
@@ -1093,6 +1114,9 @@ function goToStep(step) {
   });
   const activeContent = document.getElementById(`modalStep${step}`);
   if (activeContent) activeContent.classList.add('active');
+  if (step === 3) {
+    renderTurnstileWidget();
+  }
 }
 
 function buildGoogleCalendarEventUrl() {
