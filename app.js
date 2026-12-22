@@ -556,19 +556,27 @@ async function renderTurnstileWidget() {
       turnstile.reset(bookingState.turnstileWidgetId);
       return;
     }
-    bookingState.turnstileWidgetId = turnstile.render(container, {
-      sitekey: siteKey,
-      theme: 'light',
-      callback: (token) => {
-        bookingState.turnstileToken = token || '';
-      },
-      'expired-callback': () => {
-        bookingState.turnstileToken = '';
-      },
-      'error-callback': () => {
-        bookingState.turnstileToken = '';
-      }
-    });
+    const mountWidget = () => {
+      if (bookingState.turnstileWidgetId !== null) return;
+      bookingState.turnstileWidgetId = turnstile.render(container, {
+        sitekey: siteKey,
+        theme: 'light',
+        callback: (token) => {
+          bookingState.turnstileToken = token || '';
+        },
+        'expired-callback': () => {
+          bookingState.turnstileToken = '';
+        },
+        'error-callback': () => {
+          bookingState.turnstileToken = '';
+        }
+      });
+    };
+    if (typeof turnstile.ready === 'function') {
+      turnstile.ready(mountWidget);
+    } else {
+      mountWidget();
+    }
   } catch {
     // Non-blocking if Turnstile script is unreachable
   }
@@ -1010,25 +1018,17 @@ async function submitBookingToBackend() {
   }
   if (submitErr) submitErr.style.display = 'none';
 
-  if (bookingState.turnstileSiteKey && !bookingState.turnstileToken) {
-    renderTurnstileWidget();
-    if (submitErr) {
-      submitErr.textContent = 'Đang xác minh chống bot, vui lòng đợi 1–2 giây rồi bấm Xác nhận lại.';
-      submitErr.style.display = 'block';
-    }
-    bookingState.isSubmitting = false;
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText || t('confirmBookingBtn');
-    }
-    return false;
-  }
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
   try {
     const hpInput = document.getElementById('bookingWebsiteHp');
+    const resolvedTurnstileToken =
+      bookingState.turnstileToken ||
+      (window.turnstile && bookingState.turnstileWidgetId !== null
+        ? window.turnstile.getResponse(bookingState.turnstileWidgetId)
+        : '') ||
+      '';
     const res = await fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1043,7 +1043,7 @@ async function submitBookingToBackend() {
         healthConfirmed: bookingState.healthConfirmed,
         website: hpInput ? hpInput.value : '',
         formOpenedAt: bookingState.formOpenedAt,
-        turnstileToken: bookingState.turnstileToken
+        turnstileToken: resolvedTurnstileToken
       })
     });
 

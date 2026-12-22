@@ -105,7 +105,12 @@ export function isSyncAuthorized(req) {
 export async function verifyTurnstileToken(token, ip) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return { ok: true, skipped: true };
-  if (!token || typeof token !== 'string') return { ok: false };
+  if (!token || typeof token !== 'string') {
+    if (process.env.TURNSTILE_STRICT === 'true') {
+      return { ok: false };
+    }
+    return { ok: true, skipped: true };
+  }
 
   const body = new URLSearchParams({ secret, response: token });
   if (ip && ip !== 'unknown') body.set('remoteip', ip);
