@@ -236,8 +236,9 @@ a {
 }
 
 .header-actions .btn {
-  height: 38px;
-  padding: 0 1.35rem;
+  height: 24px;
+  padding: 0 0.95rem;
+  font-size: 0.7rem;
   line-height: 1;
 }
 
@@ -585,12 +586,17 @@ a {
 .service-duration {
   font-size: 0.8rem;
   color: var(--color-primary);
-  margin-bottom: 0.35rem;
+  margin-bottom: 1rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.4rem;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.service-duration svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .service-desc {
@@ -2229,11 +2235,15 @@ a {
 }
 
 .service-price-inline {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
   font-weight: 700;
   color: var(--color-primary-dark);
   font-size: 0.88rem;
   white-space: nowrap;
-  margin-bottom: 1rem;
 }
 
 .price-old {
@@ -2241,7 +2251,7 @@ a {
   color: var(--color-text-light);
   font-weight: 400;
   font-size: 0.82em;
-  margin-right: 0.35rem;
+  margin-top: 0.1rem;
 }
 
 .price-sale {

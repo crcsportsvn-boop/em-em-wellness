@@ -102,7 +102,7 @@ function renderAllPrices() {
     if (!info) return;
 
     if (info.discountPct > 0 && info.finalPrice < info.basePrice) {
-      el.innerHTML = `<span class="price-old">${formatVnd(info.basePrice)}</span> <span class="price-sale">${formatVnd(info.finalPrice)}</span>`;
+      el.innerHTML = `<span class="price-sale">${formatVnd(info.finalPrice)}</span><span class="price-old">${formatVnd(info.basePrice)}</span>`;
     } else {
       el.textContent = formatVnd(info.basePrice);
     }
