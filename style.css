@@ -235,6 +235,12 @@ a {
   align-items: center;
 }
 
+.header-actions .btn {
+  height: 38px;
+  padding: 0 1.35rem;
+  line-height: 1;
+}
+
 /* ==========================================================================
    BUTTONS: HARMONIOUS & BALANCED
    ========================================================================== */
@@ -579,11 +585,12 @@ a {
 .service-duration {
   font-size: 0.8rem;
   color: var(--color-primary);
-  margin-bottom: 1rem;
+  margin-bottom: 0.35rem;
   display: flex;
   align-items: center;
   gap: 0.4rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .service-desc {
@@ -2222,11 +2229,11 @@ a {
 }
 
 .service-price-inline {
-  margin-left: auto;
   font-weight: 700;
   color: var(--color-primary-dark);
   font-size: 0.88rem;
   white-space: nowrap;
+  margin-bottom: 1rem;
 }
 
 .price-old {
@@ -2238,7 +2245,7 @@ a {
 }
 
 .price-sale {
-  color: #b5452e;
+  color: var(--color-primary-dark);
   font-weight: 700;
 }
 

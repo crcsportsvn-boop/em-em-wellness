@@ -20,11 +20,11 @@ export const translations = {
     // Philosophy (Slide 2)
     philHeading: "Lực ấn chuẩn xác, đúng ngay nơi bạn&nbsp;cần...",
     philDesc1: "Dù bạn đang đối mặt với căng thẳng, uể oải, căng cứng cơ kéo dài, đau mỏi cổ vai gáy, đau lưng hay cần phục hồi sau những buổi tập luyện cường độ cao, êm êm sẽ điều chỉnh lực tay và nhịp độ phù hợp với tình trạng cơ thể của&nbsp;bạn.",
-    philQuote: "\"Chúng tôi hiểu rõ những cơn đau cũng như cách xoa tan&nbsp;chúng.\"",
+    philQuote: "\"Mình hiểu rõ những cơn đau cũng như cách xoa dịu&nbsp;chúng.\"",
     philQuoteAuthor: "êm êm",
     philDesc2: "Không dùng những động tác xoa bóp hời hợt, các buổi massage tại êm êm tác động sâu vào từng dải cơ, giải tỏa các điểm căng cứng và giúp cơ thể thư thái, nhẹ nhõm trở&nbsp;lại.",
-    philFloatTitle: "Nhân viên được đào tạo bài&nbsp;bản",
-    philFloatSub: "Chứng chỉ đào tạo do Trung Tâm Đào Tạo Nguồn Nhân Lực Y Tế - Đại Học Y Dược TP.&nbsp;HCM cấp",
+    philFloatTitle: "Mình được đào tạo bài&nbsp;bản",
+    philFloatSub: "Chứng nhận đào tạo do Trung Tâm Đào Tạo Nguồn Nhân Lực Y Tế - Đại Học Y Dược TP.&nbsp;HCM cấp",
 
     // Services (Slides 3 & 4)
     servicesHeading: "Các dịch vụ tại êm&nbsp;êm",
@@ -54,7 +54,7 @@ export const translations = {
 
     // Amenities (Slide 4)
     amenityDrinkTitle: "Thức uống chào đón",
-    amenityDrinkDesc: "Mời bạn dùng chút nước, ngồi thở một nhịp trước khi bắt đầu buổi hẹn.",
+    amenityDrinkDesc: "Mời bạn uống chút nước, ngồi thở một nhịp trước khi bắt đầu phiên massage.",
     amenityShowerTitle: "Phòng tắm riêng sạch sẽ",
     amenityShowerDesc: "Có sẵn phòng tắm nếu bạn muốn tắm lại cho thật thoải mái trước khi về.",
 
@@ -97,7 +97,7 @@ export const translations = {
     // Floating Tooltips
     langBtnTitle: "Switch Language / Chuyển sang Tiếng Anh",
     zaloBtnTitle: "Nhắn Zalo 0906247541",
-    phoneBtnTitle: "Gọi Hotline 0906247541",
+    whatsappBtnTitle: "Nhắn WhatsApp 0906247541",
 
     // Booking Modal (Slides 10, 11, 12)
     modalTitle: "ĐẶT LỊCH HẸN",
@@ -152,7 +152,6 @@ export const translations = {
     summaryTimeLabel: "Thời gian hẹn:",
     summaryGuestLabel: "Khách hàng:",
     summaryCostLabel: "Chi phí dịch vụ:",
-    summaryPayTip: "Các ưu đãi (nếu có) sẽ được êm êm áp dụng trực tiếp khi bạn thanh toán.",
     finishCloseBtn: "Hoàn Tất &amp; Đóng",
     addToCalendarBtn: "Lưu Lịch Google",
 
@@ -188,7 +187,7 @@ export const translations = {
     // Philosophy (Slide 2)
     philHeading: "Precise pressure, right where you need&nbsp;it...",
     philDesc1: "Whether you are dealing with stress, fatigue, persistent muscle tightness, neck and shoulder pain, backache, or post-workout recovery, êm êm tailors hand pressure and rhythm to match your body's exact&nbsp;condition.",
-    philQuote: "\"We understand your aches and exactly how to ease&nbsp;them.\"",
+    philQuote: "\"I understand your aches and exactly how to soothe&nbsp;them.\"",
     philQuoteAuthor: "êm êm",
     philDesc2: "Never superficial rubbing — every session at êm êm works deeply into targeted muscle fibers to release stubborn knots and leave your body genuinely light and&nbsp;restored.",
     philFloatTitle: "Formally trained therapist",
@@ -222,7 +221,7 @@ export const translations = {
 
     // Amenities (Slide 4)
     amenityDrinkTitle: "Welcome drink",
-    amenityDrinkDesc: "Enjoy a cup of tea and take a calm breath before your session begins.",
+    amenityDrinkDesc: "Have a sip of water and take a calm breath before your massage session begins.",
     amenityShowerTitle: "Clean private shower",
     amenityShowerDesc: "A private shower room is available if you'd like to freshen up before heading home.",
 
@@ -265,7 +264,7 @@ export const translations = {
     // Floating Tooltips
     langBtnTitle: "Chuyển sang Tiếng Việt / Switch to Vietnamese",
     zaloBtnTitle: "Message Zalo 0906247541",
-    phoneBtnTitle: "Call Hotline 0906247541",
+    whatsappBtnTitle: "Message WhatsApp 0906247541",
 
     // Booking Modal (Slides 10, 11, 12)
     modalTitle: "BOOK APPOINTMENT",
@@ -320,7 +319,6 @@ export const translations = {
     summaryTimeLabel: "Appointment time:",
     summaryGuestLabel: "Guest:",
     summaryCostLabel: "Service fee:",
-    summaryPayTip: "Any applicable promotions will be applied directly upon payment.",
     finishCloseBtn: "Done &amp; Close",
     addToCalendarBtn: "Save to Google Calendar",
 
