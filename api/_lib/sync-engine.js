@@ -156,7 +156,9 @@ export function buildEventDescription({
     `Dịch vụ: ${service}${duration ? ` (${duration})` : ''}`,
     finalPrice > 0 ? `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ` : null,
     healthConfirmed
-      ? `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed}`
+      ? ['YES', 'TRUE', '1', 'ĐÃ XÁC NHẬN'].includes(String(healthConfirmed).trim().toUpperCase())
+        ? 'Đã xác nhận hiện không có vấn đề sức khỏe cần lưu ý khi massage.'
+        : String(healthConfirmed).trim()
       : null,
     note ? `Ghi chú: ${note}` : null,
   ]

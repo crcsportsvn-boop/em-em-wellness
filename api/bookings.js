@@ -132,7 +132,9 @@ export default async function handler(req, res) {
             `Số điện thoại: ${customerPhone}`,
             `Dịch vụ: ${service} (${duration || 'Chưa rõ'})`,
             `Chi phí: ${finalPrice.toLocaleString('vi-VN')} VNĐ`,
-            `Xác nhận sức khỏe (không mang thai / chống chỉ định): ${healthConfirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}`,
+            healthConfirmed
+              ? 'Đã xác nhận hiện không có vấn đề sức khỏe cần lưu ý khi massage.'
+              : 'Chưa xác nhận tình trạng sức khỏe.',
             note ? `Ghi chú: ${note}` : null,
           ]
             .filter(Boolean)

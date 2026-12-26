@@ -34,13 +34,15 @@ export const translations = {
 
     serviceUpperTitle: "ÊM CỔ VAI&nbsp;GÁY",
     serviceUpperDuration: "Thời lượng: 70 phút",
-    serviceUpperDesc: "Dành cho những ngày bạn ngồi máy tính nhiều, cổ vai gáy căng cứng, nặng đầu hay khó ngủ. Mình tập trung giải tỏa toàn bộ vùng cổ, vai, gáy, lưng trên và hai cánh tay — tặng kèm massage đầu hoặc giác hơi nhiệt để bạn nhẹ hẳn&nbsp;người.",
+    serviceUpperDesc: "Dành cho những ngày bạn ngồi máy tính nhiều, cổ vai gáy căng cứng, nặng đầu hay khó ngủ. Mình tập trung giải tỏa toàn bộ vùng cổ, vai, gáy, lưng trên và hai cánh&nbsp;tay.",
     serviceUpperHl1: "Chăm sóc các vùng: Cổ, vai, gáy, cánh tay &amp; lưng&nbsp;trên",
+    serviceUpperHl2: "Tặng kèm massage đầu hoặc giác hơi nhiệt để bạn nhẹ hẳn&nbsp;người",
 
     serviceLowerTitle: "ÊM LƯNG VÀ&nbsp;CHÂN",
     serviceLowerDuration: "Thời lượng: 70 phút",
-    serviceLowerDesc: "Nếu vùng thắt lưng, hông, mông và hai chân đang căng tức vì ngồi lâu, đứng nhiều hoặc vận động mạnh, buổi chăm sóc này sẽ thả lỏng từng nhóm cơ sâu, giảm cảm giác tê mỏi để bước chân về nhà nhẹ nhõm hơn — tặng kèm massage đầu hoặc giác hơi&nbsp;nhiệt.",
+    serviceLowerDesc: "Nếu vùng thắt lưng, hông, mông và hai chân đang căng tức vì ngồi lâu, đứng nhiều hoặc vận động mạnh, buổi chăm sóc này sẽ thả lỏng từng nhóm cơ sâu, giảm cảm giác tê mỏi để bước chân về nhà nhẹ nhõm&nbsp;hơn.",
     serviceLowerHl1: "Chăm sóc các vùng: Lưng dưới, vùng mông và&nbsp;chân",
+    serviceLowerHl2: "Tặng kèm massage đầu hoặc giác hơi&nbsp;nhiệt",
 
     serviceFullTitle: "ÊM TRỌN CƠ&nbsp;THỂ",
     serviceFullDuration: "Thời lượng: 90 phút",
@@ -201,13 +203,15 @@ export const translations = {
 
     serviceUpperTitle: "NECK &amp; SHOULDER&nbsp;RELIEF",
     serviceUpperDuration: "Duration: 70 mins",
-    serviceUpperDesc: "Designed for long days at a desk, stiff neck and shoulders, heavy head, or restless sleep. Focuses on neck, shoulders, upper back, and both arms — with complimentary head massage or warm&nbsp;cupping.",
+    serviceUpperDesc: "Designed for long days at a desk, stiff neck and shoulders, heavy head, or restless sleep. Focuses on neck, shoulders, upper back, and both&nbsp;arms.",
     serviceUpperHl1: "Focus areas: Neck, shoulders, upper back &amp;&nbsp;arms",
+    serviceUpperHl2: "Complimentary head massage or warm&nbsp;cupping",
 
     serviceLowerTitle: "BACK &amp; LEG&nbsp;RELIEF",
     serviceLowerDuration: "Duration: 70 mins",
-    serviceLowerDesc: "When your lower back, hips, glutes, and legs feel tight from sitting, standing, or intense workouts, this session releases deep muscle tension so you walk home light — with complimentary head massage or warm&nbsp;cupping.",
+    serviceLowerDesc: "When your lower back, hips, glutes, and legs feel tight from sitting, standing, or intense workouts, this session releases deep muscle tension so you walk home&nbsp;light.",
     serviceLowerHl1: "Focus areas: Lower back, glutes &amp;&nbsp;legs",
+    serviceLowerHl2: "Complimentary head massage or warm&nbsp;cupping",
 
     serviceFullTitle: "FULL BODY&nbsp;EASE",
     serviceFullDuration: "Duration: 90 mins",
