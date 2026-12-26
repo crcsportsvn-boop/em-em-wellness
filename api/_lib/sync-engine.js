@@ -58,6 +58,34 @@ function formatHHMM(totalMinutes) {
   return `${h}:${m}`;
 }
 
+function getCalendarEventTiming(ev) {
+  if (ev?.start?.dateTime) {
+    const evDate = getVnDateStr(ev.start.dateTime);
+    const startMins = getVnMinutes(ev.start.dateTime);
+    const startMs = Date.parse(ev.start.dateTime);
+    const endMs = Date.parse(ev.end?.dateTime || '');
+    const rawDur =
+      !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs
+        ? Math.round((endMs - startMs) / 60000)
+        : 0;
+    return { evDate, startMins, durationMins: rawDur > 0 ? rawDur : 0 };
+  }
+
+  if (ev?.start?.date && isValidCalendarDate(ev.start.date)) {
+    const evDate = ev.start.date;
+    let durationMins = 1440;
+    if (ev?.end?.date && isValidCalendarDate(ev.end.date)) {
+      const [sy, sm, sd] = evDate.split('-').map(Number);
+      const [ey, em, ed] = ev.end.date.split('-').map(Number);
+      const days = Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / (24 * 60 * 60 * 1000));
+      if (days > 0) durationMins = days * 1440;
+    }
+    return { evDate, startMins: 0, durationMins };
+  }
+
+  return { evDate: null, startMins: NaN, durationMins: 0 };
+}
+
 function extractBookingIdFromDescription(desc) {
   const match = String(desc || '').match(/Mã đặt chỗ:\s*(EM-[A-Z0-9-]+|CAL-[A-Z0-9-]+)/i);
   return match ? match[1].trim() : null;
@@ -340,10 +368,15 @@ export async function syncTwoWay({ dateStr = null } = {}) {
 
         if (calendarIsNewer) {
           const parsed = parseSummaryParts(currentSummary);
+          const { durationMins: evDurationMins } = getCalendarEventTiming(ev);
           const matchedPrice = pricingRows.find(
             (r) => String(r[1] || '').trim().toLowerCase() === parsed.service.toLowerCase()
           );
-          const newDuration = matchedPrice ? matchedPrice[2] || duration : duration;
+          const newDuration = matchedPrice
+            ? matchedPrice[2] || duration
+            : evDurationMins > 0
+              ? `${evDurationMins} phút`
+              : duration;
           const newBasePrice = matchedPrice
             ? Number(String(matchedPrice[3] || '0').replace(/[^\d]/g, ''))
             : Number(row[6] || 0) || 0;
@@ -399,8 +432,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
       continue;
     }
 
-    const evDate = getVnDateStr(ev.start?.dateTime);
-    const startMins = getVnMinutes(ev.start?.dateTime);
+    const { evDate, startMins, durationMins: evDurationMins } = getCalendarEventTiming(ev);
     if (!evDate || Number.isNaN(startMins)) continue;
 
     const slotKey = `${evDate}|${startMins}`;
@@ -412,7 +444,11 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     const matchedPrice = pricingRows.find(
       (r) => String(r[1] || '').trim().toLowerCase() === service.toLowerCase()
     );
-    const duration = matchedPrice ? matchedPrice[2] || '' : '';
+    const duration = matchedPrice
+      ? matchedPrice[2] || ''
+      : evDurationMins > 0
+        ? `${evDurationMins} phút`
+        : '';
     const basePrice = matchedPrice ? Number(String(matchedPrice[3] || '0').replace(/[^\d]/g, '')) : 0;
     const discountPct = matchedPrice ? parseSheetNumber(matchedPrice[4]) : 0;
     const finalPrice = Math.round(basePrice * (1 - Math.min(Math.max(discountPct, 0), 100) / 100));

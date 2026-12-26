@@ -73,13 +73,13 @@ export default async function handler(req, res) {
         readRange('Pricing_Sales!A2:F').catch(() => []),
       ]);
       existingBookings = bookingRows
-        .filter((r) => normalizeRowDate(r[1]) === date)
         .map((r) => ({
-          date,
+          date: normalizeRowDate(r[1]),
           timeSlot: r[2],
           duration: r[5] || '',
           status: r[13] || 'confirmed',
-        }));
+        }))
+        .filter((b) => isValidCalendarDate(b.date) && b.date <= date);
       pricingRows = priceRows;
     }
 

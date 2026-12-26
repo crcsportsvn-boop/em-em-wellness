@@ -205,4 +205,43 @@ describe('Booking Slot Engine - Êm Êm Wellness', () => {
       validateSlotSelection({ dateStr: WEEKDAY, timeSlot: '14:00', existingBookings: withSlot2 }).valid
     ).toBe(true);
   });
+
+  it('Khóa lịch nhiều ngày bằng 1 dòng duy nhất (01/05 10:00 -> 03/05 20:00, duration 3480 phút)', () => {
+    const existing = [
+      { date: '2026-05-01', timeSlot: '10:00', duration: '3480 phút', status: 'confirmed' },
+    ];
+    for (const d of ['2026-05-01', '2026-05-02', '2026-05-03']) {
+      const res = getAvailableSlots({ dateStr: d, existingBookings: existing });
+      expect(res.morningFull).toBe(true);
+      expect(res.afternoonFull).toBe(true);
+      expect(res.allSlots).toHaveLength(0);
+    }
+
+    // 2026-05-04 is Monday (locked by Monday rule); 2026-05-05 (Tuesday) is open again
+    const tue = getAvailableSlots({ dateStr: '2026-05-05', existingBookings: existing });
+    expect(tue.morningFull).toBe(false);
+    expect(tue.afternoonFull).toBe(false);
+    expect(tue.allSlots.length).toBeGreaterThan(0);
+  });
+
+  it('Khóa cả sáng và chiều trong 1 ngày bằng 1 dòng (10:00, duration 600 phút -> 20:00)', () => {
+    const existing = [
+      { date: WEEKDAY, timeSlot: '10:00', duration: '600 phút', status: 'confirmed' },
+    ];
+    const res = getAvailableSlots({ dateStr: WEEKDAY, existingBookings: existing });
+    expect(res.morningFull).toBe(true);
+    expect(res.afternoonFull).toBe(true);
+    expect(res.allSlots).toHaveLength(0);
+  });
+
+  it('Khóa nhiều ngày kết thúc sớm ở ngày cuối (15:00) -> sáng kín, chiều 2 (16:30 - 18:30) vẫn mở', () => {
+    const existing = [
+      { date: '2026-05-06', timeSlot: '10:00', duration: '1740 phút', status: 'confirmed' },
+    ];
+    const day2 = getAvailableSlots({ dateStr: '2026-05-07', existingBookings: existing });
+    expect(day2.morningFull).toBe(true);
+    expect(day2.afternoonFull).toBe(false);
+    expect(day2.afternoonSlots).toHaveLength(1);
+    expect(day2.afternoonSlots[0].id).toBe('16:30 - 18:30');
+  });
 });

@@ -38,15 +38,15 @@ export default async function handler(req, res) {
     if (isSheetsConfigured()) {
       const rows = await readRange('Bookings!A2:N');
       existingBookings = rows
-        .filter((r) => normalizeRowDate(r[1]) === dateStr)
         .map((r) => ({
           id: r[0],
-          date: dateStr,
+          date: normalizeRowDate(r[1]),
           timeSlot: r[2],
           session: r[3],
           duration: r[5] || '',
           status: r[13] || 'confirmed',
-        }));
+        }))
+        .filter((b) => isValidCalendarDate(b.date) && b.date <= dateStr);
     }
 
     // Current time in Asia/Ho_Chi_Minh (UTC+7)
