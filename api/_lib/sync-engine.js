@@ -334,8 +334,12 @@ export async function syncTwoWay({ dateStr = null } = {}) {
     if (calEventId !== 'DELETED' && activeEventsById.has(calEventId)) {
       const ev = activeEventsById.get(calEventId);
       const startMins = parseStartMinutes(timeSlot);
-      const evDate = getVnDateStr(ev.start?.dateTime);
-      const evMins = getVnMinutes(ev.start?.dateTime);
+      const { evDate, startMins: evMins, durationMins: evDurationMins } = getCalendarEventTiming(ev);
+      const durMatch = String(duration || '').match(/(\d+)/);
+      const sheetDurationMins = durMatch ? Number(durMatch[1]) : NaN;
+      const durationChanged =
+        evDurationMins > 0 &&
+        (Number.isNaN(sheetDurationMins) || sheetDurationMins !== evDurationMins);
       const expectedSummary = `${service} - ${customerName}`;
       const currentSummary = String(ev.summary || '').trim();
       const expectedDescription = buildEventDescription({
@@ -356,6 +360,7 @@ export async function syncTwoWay({ dateStr = null } = {}) {
         !Number.isNaN(evMins) &&
         (rowDate !== evDate ||
           startMins !== evMins ||
+          durationChanged ||
           expectedSummary !== currentSummary ||
           expectedDescription !== currentDescription);
 
@@ -368,7 +373,6 @@ export async function syncTwoWay({ dateStr = null } = {}) {
 
         if (calendarIsNewer) {
           const parsed = parseSummaryParts(currentSummary);
-          const { durationMins: evDurationMins } = getCalendarEventTiming(ev);
           const matchedPrice = pricingRows.find(
             (r) => String(r[1] || '').trim().toLowerCase() === parsed.service.toLowerCase()
           );
@@ -403,7 +407,14 @@ export async function syncTwoWay({ dateStr = null } = {}) {
           await updateRange(`Bookings!O${sheetRowNum}`, [[ev.updated || new Date().toISOString()]]);
           summary.updatedFromCalendar += 1;
         } else {
-          const durationMins = duration.includes('90') ? 90 : duration.includes('40') ? 40 : 70;
+          const durationMins =
+            !Number.isNaN(sheetDurationMins) && sheetDurationMins > 0
+              ? sheetDurationMins
+              : duration.includes('90')
+                ? 90
+                : duration.includes('40')
+                  ? 40
+                  : 70;
           const updatedEv = await updateCalendarEvent(calEventId, {
             summary: expectedSummary,
             description: expectedDescription,
