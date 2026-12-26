@@ -1142,7 +1142,7 @@ function buildGoogleCalendarEventUrl() {
     text: `Lịch hẹn êm êm - ${bookingState.serviceName}`,
     dates: `${fmt(start)}/${fmt(end)}`,
     details: `Dịch vụ: ${bookingState.serviceName} (${bookingState.serviceDuration})\nHotline/Zalo: 0906 247 541`,
-    location: '366/1, Phường Bình Lợi Trung, TP. HCM (Quận Bình Thạnh cũ)',
+    location: '366/1 Đường Lê Quang Định, Phường Bình Lợi Trung, TP. HCM (Quận Bình Thạnh cũ)',
     ctz: 'Asia/Ho_Chi_Minh'
   });
 

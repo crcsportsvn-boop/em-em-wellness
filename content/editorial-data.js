@@ -166,11 +166,11 @@ export const FAQ_ITEMS = [
     id: 'parking-directions',
     vi: {
       q: 'Địa chỉ êm êm ở đâu, hẻm có đậu được xe hơi và xe máy không?',
-      a: 'êm êm ở 366/1, Phường Bình Lợi Trung, TP. HCM (Quận Bình Thạnh cũ). Con hẻm rộng và yên tĩnh, cả xe máy lẫn xe hơi đều vào tận cửa thuận tiện. Bạn có thể mở bản đồ chỉ đường trực tiếp ở phần Vị Trí trên trang chủ.'
+      a: 'êm êm ở 366/1 Đường Lê Quang Định, Phường Bình Lợi Trung, TP. HCM (Quận Bình Thạnh cũ). Con hẻm rộng và yên tĩnh, cả xe máy lẫn xe hơi đều vào tận cửa thuận tiện. Bạn có thể mở bản đồ chỉ đường trực tiếp ở phần Vị Trí trên trang chủ.'
     },
     en: {
       q: 'Where is êm êm located, and is there access for cars and motorbikes?',
-      a: 'We are at 366/1, Binh Loi Trung Ward, Ho Chi Minh City (formerly Binh Thanh District). The alley is quiet and wide enough for both motorbikes and cars to pull right up to the door. You can open Google Maps directly from the Location section on our homepage.'
+      a: 'We are at 366/1 Le Quang Dinh Street, Binh Loi Trung Ward, Ho Chi Minh City (formerly Binh Thanh District). The alley is quiet and wide enough for both motorbikes and cars to pull right up to the door. You can open Google Maps directly from the Location section on our homepage.'
     }
   },
   {
