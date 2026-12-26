@@ -82,9 +82,9 @@ describe('Booking Slot Engine - Êm Êm Wellness', () => {
     });
     expect(shifted.afternoonFull).toBe(false);
     expect(shifted.afternoonSlots).toHaveLength(1);
-    expect(shifted.afternoonSlots[0].id).toBe('17:30 - 17:30');
+    expect(shifted.afternoonSlots[0].id).toBe('17:30 - 18:00');
     expect(shifted.afternoonSlots[0].minTime).toBe('17:30');
-    expect(shifted.afternoonSlots[0].maxTime).toBe('17:30');
+    expect(shifted.afternoonSlots[0].maxTime).toBe('18:00');
 
     const full = getAvailableSlots({
       dateStr: WEEKEND,
