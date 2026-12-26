@@ -77,6 +77,7 @@ export default async function handler(req, res) {
         .map((r) => ({
           date,
           timeSlot: r[2],
+          duration: r[5] || '',
           status: r[13] || 'confirmed',
         }));
       pricingRows = priceRows;

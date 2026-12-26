@@ -44,6 +44,7 @@ export default async function handler(req, res) {
           date: dateStr,
           timeSlot: r[2],
           session: r[3],
+          duration: r[5] || '',
           status: r[13] || 'confirmed',
         }));
     }
